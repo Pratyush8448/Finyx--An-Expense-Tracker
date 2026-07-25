@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Profile
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow">
+
+                <div class="card-header">
+
+                    <h3>
+                        My Profile
+                    </h3>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="text-center mb-4">
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/profiles/' ~ profile.profile_picture) }}"
+                            class="rounded-circle border"
+                            width="180"
+                            height="180"
+                            alt="Profile Picture">
+
+                    </div>
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th width="35%">Full Name</th>
+                            <td>{{ profile.full_name or "-" }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Email</th>
+                            <td>{{ current_user.email }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Username</th>
+                            <td>{{ current_user.username }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Phone</th>
+                            <td>{{ profile.phone or "-" }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Date of Birth</th>
+                            <td>{{ profile.date_of_birth or "-" }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Occupation</th>
+                            <td>{{ profile.occupation or "-" }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Emergency Contact</th>
+                            <td>{{ profile.emergency_contact or "-" }}</td>
+                        </tr>
+
+                    </table>
+
+                    <div class="mt-4">
+
+                        <a
+                            href="{{ url_for('profile.edit_profile') }}"
+                            class="btn btn-primary">
+
+                            Edit Profile
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('profile.change_password') }}"
+                            class="btn btn-warning">
+
+                            Change Password
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
