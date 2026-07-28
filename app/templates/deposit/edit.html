@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}
+Edit Deposit | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                <i class="bi bi-pencil-square text-warning"></i>
+
+                Edit Deposit
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Update your Fixed Deposit or Recurring Deposit.
+
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('deposit.list_deposits') }}"
+            class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white">
+
+                    <h5 class="mb-0">
+
+                        Edit Deposit
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <!-- Deposit Type & Bank -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.deposit_type.label(class="form-label fw-semibold") }}
+
+                                {{ form.deposit_type(class="form-select") }}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.bank_name.label(class="form-label fw-semibold") }}
+
+                                {{ form.bank_name(class="form-control") }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Deposit Name -->
+
+                        <div class="mb-3">
+
+                            {{ form.deposit_name.label(class="form-label fw-semibold") }}
+
+                            {{ form.deposit_name(class="form-control") }}
+
+                        </div>
+
+                        <!-- Principal & Monthly Deposit -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.principal_amount.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">₹</span>
+
+                                    {{ form.principal_amount(class="form-control") }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.monthly_deposit.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">₹</span>
+
+                                    {{ form.monthly_deposit(class="form-control") }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Interest & Tenure -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.interest_rate.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    {{ form.interest_rate(class="form-control") }}
+
+                                    <span class="input-group-text">%</span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.tenure_months.label(class="form-label fw-semibold") }}
+
+                                {{ form.tenure_months(class="form-control") }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Dates -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.start_date.label(class="form-label fw-semibold") }}
+
+                                {{ form.start_date(class="form-control") }}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.maturity_date.label(class="form-label fw-semibold") }}
+
+                                {{ form.maturity_date(class="form-control") }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Current Value & Maturity Amount -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.current_value.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">₹</span>
+
+                                    {{ form.current_value(class="form-control") }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.maturity_amount.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">₹</span>
+
+                                    {{ form.maturity_amount(class="form-control") }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Penalty -->
+
+                        <div class="mb-3">
+
+                            {{ form.penalty.label(class="form-label fw-semibold") }}
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">₹</span>
+
+                                {{ form.penalty(class="form-control") }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Notes -->
+
+                        <div class="mb-4">
+
+                            {{ form.notes.label(class="form-label fw-semibold") }}
+
+                            {{ form.notes(
+                                class="form-control",
+                                rows="4"
+                            ) }}
+
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a
+                                href="{{ url_for('deposit.list_deposits') }}"
+                                class="btn btn-outline-secondary">
+
+                                Cancel
+
+                            </a>
+
+                            {{ form.submit(
+                                class="btn btn-warning text-dark px-4",
+                                value="Update Deposit"
+                            ) }}
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

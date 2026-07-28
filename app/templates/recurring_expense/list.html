@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}
+Recurring Expenses | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2>
+
+            Recurring Expenses
+
+        </h2>
+
+        <p class="text-muted">
+
+            Manage your monthly recurring expenses.
+
+        </p>
+
+    </div>
+
+    <a
+        href="{{ url_for('recurring_expense.add_recurring_expense') }}"
+        class="btn btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        Add Recurring Expense
+
+    </a>
+
+</div>
+
+{% if recurring_expenses %}
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Title</th>
+
+                    <th>Category</th>
+
+                    <th>Amount</th>
+
+                    <th>Frequency</th>
+
+                    <th>Start Date</th>
+
+                    <th>Status</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for expense in recurring_expenses %}
+
+                <tr>
+
+                    <td>
+
+                        {{ expense.title }}
+
+                    </td>
+
+                    <td>
+
+                        {{ expense.category.name }}
+
+                    </td>
+
+                    <td>
+
+                        ₹{{ expense.amount }}
+
+                    </td>
+
+                    <td>
+
+                        {{ expense.frequency.value }}
+
+                    </td>
+
+                    <td>
+
+                        {{ expense.start_date.strftime("%d %b %Y") }}
+
+                    </td>
+
+                    <td>
+
+                        {% if expense.is_active %}
+
+                            <span class="badge bg-success">
+
+                                Active
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+
+                                Inactive
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{{ url_for('recurring_expense.edit_recurring_expense',
+                            recurring_expense_id=expense.id) }}"
+                            class="btn btn-warning btn-sm">
+
+                            <i class="bi bi-pencil"></i>
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('recurring_expense.toggle_recurring_expense',
+                            recurring_expense_id=expense.id) }}"
+                            class="btn btn-info btn-sm text-white">
+
+                            {% if expense.is_active %}
+
+                                <i class="bi bi-pause"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-play"></i>
+
+                            {% endif %}
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('recurring_expense.delete_recurring_expense',
+                            recurring_expense_id=expense.id) }}"
+                            class="btn btn-danger btn-sm">
+
+                            <i class="bi bi-trash"></i>
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+
+    No recurring expenses added yet.
+
+</div>
+
+{% endif %}
+
+{% endblock %}

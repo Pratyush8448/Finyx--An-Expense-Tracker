@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}
+Monthly Finance | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Monthly Plans</h2>
+
+    <a
+        href="{{ url_for('monthly_finance.setup') }}"
+        class="btn btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        Add New Month
+
+    </a>
+
+</div>
+
+{% if finances %}
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+
+                <tr>
+
+                    <th>Year</th>
+                    <th>Month</th>
+                    <th>Income</th>
+                    <th>Savings</th>
+                    <th>Available Budget</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for finance in finances %}
+
+                <tr>
+
+                    <td>{{ finance.year }}</td>
+
+                    <td>{{ finance.month }}</td>
+
+                    <td>
+                        {{ finance.currency }}
+                        {{ finance.monthly_income }}
+                    </td>
+
+                    <td>
+                        {{ finance.currency }}
+                        {{ finance.target_savings }}
+                    </td>
+
+                    <td>
+                        {{ finance.currency }}
+                        {{ finance.available_budget }}
+                    </td>
+
+                    <td>
+
+                        <a href="{{ url_for('monthly_finance.select_month',
+                                            year=finance.year,
+                                            month=finance.month) }}"
+                        class="btn btn-success btn-sm">
+                            Open
+                        </a>
+
+                        <a href="{{ url_for('monthly_finance.edit',
+                                            finance_id=finance.id) }}"
+                        class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-warning">
+
+    No monthly plans found.
+
+</div>
+
+{% endif %}
+
+{% endblock %}

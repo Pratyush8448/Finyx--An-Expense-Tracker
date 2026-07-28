@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}
+Expenses | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2>
+
+            Expense Manager
+
+        </h2>
+
+        <p class="text-muted">
+
+            View, search and manage your expenses.
+
+        </p>
+
+    </div>
+
+    <a
+        href="{{ url_for('expense.add_expense') }}"
+        class="btn btn-danger">
+
+        <i class="bi bi-plus-circle"></i>
+
+        Add Expense
+
+    </a>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <strong>
+
+            Search & Filters
+
+        </strong>
+
+    </div>
+
+    <div class="card-body">
+
+        <form method="POST">
+
+            {{ form.hidden_tag() }}
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+
+                    {{ form.search.label(class="form-label") }}
+
+                    {{ form.search(
+                        class="form-control",
+                        placeholder="Merchant or Notes"
+                    ) }}
+
+                </div>
+
+                <div class="col-md-2">
+
+                    {{ form.category.label(class="form-label") }}
+
+                    {{ form.category(class="form-select") }}
+
+                </div>
+
+                <div class="col-md-2">
+
+                    {{ form.payment_method.label(class="form-label") }}
+
+                    {{ form.payment_method(class="form-select") }}
+
+                </div>
+
+                <div class="col-md-2">
+
+                    {{ form.from_date.label(class="form-label") }}
+
+                    {{ form.from_date(class="form-control") }}
+
+                </div>
+
+                <div class="col-md-2">
+
+                    {{ form.to_date.label(class="form-label") }}
+
+                    {{ form.to_date(class="form-control") }}
+
+                </div>
+
+                <div class="col-md-1 d-grid">
+
+                    <label class="form-label">
+
+                        &nbsp;
+
+                    </label>
+
+                    {{ form.submit(
+                        class="btn btn-primary"
+                    ) }}
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h6>Total Monthly Expense</h6>
+
+                <h4>
+
+                    {{ finance.currency }}
+
+                    {{ total_expense }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if expenses %}
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Date</th>
+
+                    <th>Category</th>
+
+                    <th>Merchant</th>
+
+                    <th>Amount</th>
+
+                    <th>Payment</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for expense in expenses %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ expense.expense_date }}</td>
+
+                    <td>{{ expense.category.name }}</td>
+
+                    <td>{{ expense.merchant or "-" }}</td>
+
+                    <td>
+
+                        {{ finance.currency }}
+
+                        {{ expense.amount }}
+
+                    </td>
+
+                    <td>
+
+                        {{ expense.payment_method.value }}
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{{ url_for('expense.edit_expense', expense_id=expense.id) }}"
+                            class="btn btn-warning btn-sm">
+
+                            Edit
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('expense.delete_expense', expense_id=expense.id) }}"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this expense?');">
+
+                            Delete
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+
+    No expenses added yet.
+
+</div>
+
+{% endif %}
+
+{% endblock %}

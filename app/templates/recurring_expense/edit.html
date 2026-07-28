@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}
+Edit Recurring Expense | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                <i class="bi bi-pencil-square text-warning"></i>
+
+                Edit Recurring Expense
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Update your recurring expense details.
+
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('recurring_expense.list_recurring_expenses') }}"
+            class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white">
+
+                    <h5 class="mb-0">
+
+                        Edit Details
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <!-- Title & Category -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.title.label(class="form-label fw-semibold") }}
+
+                                {{ form.title(class="form-control") }}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.category.label(class="form-label fw-semibold") }}
+
+                                {{ form.category(class="form-select") }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Amount & Frequency -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.amount.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+
+                                        ₹
+
+                                    </span>
+
+                                    {{ form.amount(class="form-control") }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.frequency.label(class="form-label fw-semibold") }}
+
+                                {{ form.frequency(class="form-select") }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Dates -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.start_date.label(class="form-label fw-semibold") }}
+
+                                {{ form.start_date(class="form-control") }}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.end_date.label(class="form-label fw-semibold") }}
+
+                                {{ form.end_date(class="form-control") }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Notes -->
+
+                        <div class="mb-3">
+
+                            {{ form.notes.label(class="form-label fw-semibold") }}
+
+                            {{ form.notes(
+                                class="form-control",
+                                rows="4"
+                            ) }}
+
+                        </div>
+
+                        <!-- Active -->
+
+                        <div class="form-check form-switch mb-4">
+
+                            {{ form.is_active(class="form-check-input") }}
+
+                            {{ form.is_active.label(class="form-check-label") }}
+
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a
+                                href="{{ url_for('recurring_expense.list_recurring_expenses') }}"
+                                class="btn btn-outline-secondary">
+
+                                Cancel
+
+                            </a>
+
+                            {{ form.submit(
+                                class="btn btn-warning text-dark px-4",
+                                value="Update Recurring Expense"
+                            ) }}
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

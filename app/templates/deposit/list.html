@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}
+Deposits | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2>
+
+            Deposits
+
+        </h2>
+
+        <p class="text-muted">
+
+            Manage your Fixed Deposits and Recurring Deposits.
+
+        </p>
+
+    </div>
+
+    <a
+        href="{{ url_for('deposit.add_deposit') }}"
+        class="btn btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        Add Deposit
+
+    </a>
+
+</div>
+
+<!-- Summary -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-bank display-5 text-primary"></i>
+
+                <h6 class="mt-3">
+
+                    Principal
+
+                </h6>
+
+                <h4>
+
+                    ₹{{ total_principal }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-cash-stack display-5 text-success"></i>
+
+                <h6 class="mt-3">
+
+                    Current Value
+
+                </h6>
+
+                <h4>
+
+                    ₹{{ total_current_value }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-graph-up-arrow display-5 text-warning"></i>
+
+                <h6 class="mt-3">
+
+                    Maturity Value
+
+                </h6>
+
+                <h4>
+
+                    ₹{{ total_maturity_value }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-arrow-repeat display-5 text-info"></i>
+
+                <h6 class="mt-3">
+
+                    Monthly RD
+
+                </h6>
+
+                <h4>
+
+                    ₹{{ total_rd_monthly }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if deposits %}
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Type</th>
+
+                    <th>Name</th>
+
+                    <th>Bank</th>
+
+                    <th>Principal</th>
+
+                    <th>Current Value</th>
+
+                    <th>Maturity</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for deposit in deposits %}
+
+                <tr>
+
+                    <td>
+
+                        {% if deposit.deposit_type.name == "FD" %}
+
+                            <span class="badge bg-primary">
+
+                                FD
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-success">
+
+                                RD
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ deposit.deposit_name }}
+
+                    </td>
+
+                    <td>
+
+                        {{ deposit.bank_name }}
+
+                    </td>
+
+                    <td>
+
+                        ₹{{ deposit.principal_amount }}
+
+                    </td>
+
+                    <td>
+
+                        ₹{{ deposit.current_value or 0 }}
+
+                    </td>
+
+                    <td>
+
+                        ₹{{ deposit.maturity_amount or 0 }}
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{{ url_for('deposit.edit_deposit', deposit_id=deposit.id) }}"
+                            class="btn btn-warning btn-sm">
+
+                            <i class="bi bi-pencil"></i>
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('deposit.delete_deposit', deposit_id=deposit.id) }}"
+                            class="btn btn-danger btn-sm">
+
+                            <i class="bi bi-trash"></i>
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+
+    No deposits added yet.
+
+</div>
+
+{% endif %}
+
+{% endblock %}

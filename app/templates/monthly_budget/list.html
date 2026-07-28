@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}
+Monthly Budgets | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Monthly Budgets</h2>
+
+    <a
+        href="{{ url_for('monthly_budget.add_budget') }}"
+        class="btn btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        Add Budget
+
+    </a>
+
+</div>
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h6>Available Budget</h6>
+
+                <h4>
+
+                    {{ finance.currency }}
+                    {{ finance.available_budget }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h6>Allocated Budget</h6>
+
+                <h4>
+
+                    {{ finance.currency }}
+                    {{ total_allocated }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h6>Remaining Budget</h6>
+
+                <h4>
+
+                    {{ finance.currency }}
+                    {{ finance.available_budget - total_allocated }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if budgets %}
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Category</th>
+
+                    <th>Budget</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for budget in budgets %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ budget.category.name }}</td>
+
+                    <td>
+
+                        {{ finance.currency }}
+
+                        {{ budget.allocated_amount }}
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{{ url_for('monthly_budget.edit_budget', budget_id=budget.id) }}"
+                            class="btn btn-warning btn-sm">
+
+                            Edit
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('monthly_budget.delete_budget', budget_id=budget.id) }}"
+                            class="btn btn-danger btn-sm">
+
+                            Delete
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+
+    No budgets created yet.
+
+</div>
+
+{% endif %}
+
+{% endblock %}

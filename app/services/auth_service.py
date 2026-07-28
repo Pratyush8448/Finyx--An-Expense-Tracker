@@ -10,6 +10,7 @@ from flask_login import login_user, logout_user
 
 from app.extensions import db
 from app.models import User
+from app.services.category_service import CategoryService
 
 
 class AuthService:
@@ -32,6 +33,10 @@ class AuthService:
 
         db.session.add(user)
         db.session.commit()
+
+        CategoryService.create_default_categories(
+            user.id
+        )
 
         return user
 

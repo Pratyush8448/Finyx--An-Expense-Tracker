@@ -1,0 +1,179 @@
+<hr class="my-5">
+
+<h3 class="mb-4">
+
+    Financial Summary
+
+</h3>
+
+<div class="row g-4">
+
+    <!-- Monthly Income -->
+
+    <div class="col-xl-2 col-lg-4 col-md-6">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-cash-stack display-6 text-success"></i>
+
+                <p class="text-muted mt-2 mb-1">
+
+                    Monthly Income
+
+                </p>
+
+                <h4 class="fw-bold">
+
+                    ₹{{ summary.monthly_income }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Target Savings -->
+
+    <div class="col-xl-2 col-lg-4 col-md-6">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-piggy-bank display-6 text-primary"></i>
+
+                <p class="text-muted mt-2 mb-1">
+
+                    Target Savings
+
+                </p>
+
+                <h4 class="fw-bold">
+
+                    ₹{{ summary.target_savings }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Available Budget -->
+
+    <div class="col-xl-2 col-lg-4 col-md-6">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-wallet display-6 text-info"></i>
+
+                <p class="text-muted mt-2 mb-1">
+
+                    Available Budget
+
+                </p>
+
+                <h4 class="fw-bold">
+
+                    ₹{{ summary.available_budget }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Allocated Budget -->
+
+    <div class="col-xl-2 col-lg-4 col-md-6">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-diagram-3 display-6 text-warning"></i>
+
+                <p class="text-muted mt-2 mb-1">
+
+                    Allocated Budget
+
+                </p>
+
+                <h4 class="fw-bold">
+
+                    ₹{{ summary.allocated_budget }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Total Expenses -->
+
+    <div class="col-xl-2 col-lg-4 col-md-6">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-credit-card display-6 text-danger"></i>
+
+                <p class="text-muted mt-2 mb-1">
+
+                    Total Expenses
+
+                </p>
+
+                <h4 class="fw-bold">
+
+                    ₹{{ summary.total_expense }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Remaining Budget -->
+
+    <div class="col-xl-2 col-lg-4 col-md-6">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-safe2 display-6 text-success"></i>
+
+                <p class="text-muted mt-2 mb-1">
+
+                    Remaining Budget
+
+                </p>
+
+                <h4 class="fw-bold">
+
+                    ₹{{ summary.remaining_budget }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

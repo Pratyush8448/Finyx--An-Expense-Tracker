@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Budget | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-6">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header">
+
+                <h3>Add Monthly Budget</h3>
+
+            </div>
+
+            <div class="card-body">
+
+                <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+
+                    {{ form.year.label(class="form-label") }}
+
+                    {{ form.year(class="form-control") }}
+
+                </div>
+
+                <div class="mb-3">
+
+                    {{ form.month.label(class="form-label") }}
+
+                    {{ form.month(class="form-select") }}
+
+                </div>
+
+                <div class="mb-3">
+
+                    {{ form.category.label(class="form-label") }}
+
+                    {{ form.category(class="form-select") }}
+
+                </div>
+
+                <div class="mb-4">
+
+                    {{ form.allocated_amount.label(class="form-label") }}
+
+                    {{ form.allocated_amount(class="form-control") }}
+
+                </div>
+
+                {{ form.submit(class="btn btn-primary w-100") }}
+
+            </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,424 @@
+/* ==========================================================================
+   Fynix — Premium Fintech Theme (Apple x Linear inspired)
+   Only visual/CSS overrides. No backend logic here.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#FAFAFC;
+  --primary:#6C63FF;
+  --primary-dark:#5A52E0;
+  --secondary:#8B5CF6;
+  --success:#22C55E;
+  --danger:#EF4444;
+  --warning:#F59E0B;
+  --info:#3B82F6;
+  --text:#111827;
+  --text-secondary:#6B7280;
+  --card:#FFFFFF;
+  --border:#EFEFF5;
+  --radius:20px;
+  --radius-sm:14px;
+  --shadow:0 4px 24px rgba(17,24,39,.06);
+  --shadow-hover:0 16px 40px rgba(108,99,255,.16);
+  --sidebar-w:260px;
+}
+
+*{ box-sizing:border-box; }
+
+html, body{
+  background:var(--bg) !important;
+  color:var(--text);
+  font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+a{ text-decoration:none; }
+
+/* ---------------------------------------------------------------------- */
+/* App shell / layout                                                      */
+/* ---------------------------------------------------------------------- */
+
+.app-shell{
+  display:flex;
+  min-height:100vh;
+}
+
+/* Sidebar */
+.fx-sidebar{
+  position:fixed;
+  top:0; left:0; bottom:0;
+  width:var(--sidebar-w);
+  background:#FFFFFF;
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  padding:28px 20px;
+  z-index:1030;
+  transition:transform 250ms ease;
+}
+
+.fx-sidebar .fx-logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:800;
+  font-size:1.35rem;
+  color:var(--text);
+  padding:0 8px 28px 8px;
+}
+
+.fx-sidebar .fx-logo i{
+  color:var(--primary);
+  font-size:1.4rem;
+}
+
+.fx-nav{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  flex:1;
+}
+
+.fx-nav a{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 14px;
+  border-radius:12px;
+  color:var(--text-secondary);
+  font-weight:500;
+  font-size:.92rem;
+  transition:all 200ms ease;
+}
+
+.fx-nav a i{
+  font-size:1.05rem;
+  width:20px;
+  text-align:center;
+}
+
+.fx-nav a:hover{
+  background:#F5F4FF;
+  color:var(--primary);
+}
+
+.fx-nav a.active{
+  background:linear-gradient(135deg, rgba(108,99,255,.12), rgba(139,92,246,.10));
+  color:var(--primary);
+  font-weight:600;
+}
+
+.fx-sidebar-footer{
+  border-top:1px solid var(--border);
+  padding-top:16px;
+  margin-top:16px;
+}
+
+/* Main content area */
+.fx-main{
+  margin-left:var(--sidebar-w);
+  width:100%;
+  padding:32px 40px 64px;
+}
+
+.fx-topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:28px;
+  gap:16px;
+}
+
+.fx-topbar .fx-user-pill{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:6px 16px 6px 6px;
+  box-shadow:var(--shadow);
+  cursor:pointer;
+}
+
+.fx-user-pill .fx-avatar{
+  width:34px; height:34px;
+  border-radius:50%;
+  background:linear-gradient(135deg, var(--primary), var(--secondary));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:.85rem;
+}
+
+/* Mobile top brand bar (hidden on desktop) */
+.fx-mobile-topbar{ display:none; }
+
+/* Bottom nav for mobile */
+.fx-bottom-nav{ display:none; }
+
+/* ---------------------------------------------------------------------- */
+/* Generic content typography (used in home.html greeting)                 */
+/* ---------------------------------------------------------------------- */
+
+.fx-main h2.fw-bold{
+  font-weight:800;
+  letter-spacing:-.01em;
+  color:var(--text);
+}
+
+.fx-main .text-muted{
+  color:var(--text-secondary) !important;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Cards                                                                    */
+/* ---------------------------------------------------------------------- */
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border) !important;
+  border-radius:var(--radius) !important;
+  box-shadow:var(--shadow);
+  transition:transform 250ms ease, box-shadow 250ms ease;
+  animation:fx-fade-in .4s ease both;
+}
+
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-hover);
+}
+
+.card .card-body{
+  padding:1.6rem;
+}
+
+@keyframes fx-fade-in{
+  from{ opacity:0; transform:translateY(8px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+
+/* Section headings above card groups */
+h3{
+  font-weight:700;
+  font-size:1.15rem;
+  letter-spacing:-.01em;
+  color:var(--text);
+}
+
+hr.my-5{
+  border:none;
+  border-top:1px solid var(--border);
+  margin:2.75rem 0 !important;
+  opacity:1;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Icons — soften bootstrap icons into "chip" style like reference cards   */
+/* ---------------------------------------------------------------------- */
+
+.card i.bi{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.card i.display-4, .card i.display-6{
+  width:56px; height:56px;
+  border-radius:16px;
+  background:#F5F4FF;
+  font-size:1.5rem !important;
+  color:var(--primary) !important;
+}
+
+.card i.display-4.text-success, .card i.display-6.text-success{ background:#EAFBF1; color:var(--success) !important; }
+.card i.display-4.text-danger, .card i.display-6.text-danger{ background:#FDECEC; color:var(--danger) !important; }
+.card i.display-4.text-warning, .card i.display-6.text-warning{ background:#FEF6E7; color:var(--warning) !important; }
+.card i.display-4.text-info, .card i.display-6.text-info{ background:#EAF3FE; color:var(--info) !important; }
+.card i.display-4.text-primary, .card i.display-6.text-primary{ background:#F5F4FF; color:var(--primary) !important; }
+
+/* ---------------------------------------------------------------------- */
+/* Buttons                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.btn{
+  border-radius:12px;
+  font-weight:600;
+  padding:.55rem 1.2rem;
+  transition:all 200ms ease;
+  border:none;
+}
+
+.btn-primary{
+  background:var(--primary);
+}
+.btn-primary:hover{
+  background:var(--primary-dark);
+  transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(108,99,255,.28);
+}
+
+.btn-success{ background:var(--success); }
+.btn-danger{ background:var(--danger); }
+.btn-warning{ background:var(--warning); color:#fff; }
+.btn-info{ background:var(--info); }
+
+.btn-outline-primary{
+  border:1.5px solid var(--primary);
+  color:var(--primary);
+  background:transparent;
+}
+.btn-outline-primary:hover{
+  background:var(--primary);
+  color:#fff;
+  transform:translateY(-1px);
+}
+
+.btn-outline-light{
+  border:1.5px solid var(--border);
+  color:var(--text);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Progress bars                                                           */
+/* ---------------------------------------------------------------------- */
+
+.progress{
+  border-radius:999px;
+  background:#F1F0FB;
+  overflow:hidden;
+}
+
+.progress-bar{
+  border-radius:999px;
+  transition:width 700ms cubic-bezier(.4,0,.2,1);
+  background:linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+.progress-bar.bg-success{ background:linear-gradient(90deg, #22C55E, #4ADE80) !important; }
+.progress-bar.bg-danger{ background:linear-gradient(90deg, #EF4444, #F87171) !important; }
+.progress-bar.bg-warning{ background:linear-gradient(90deg, #F59E0B, #FBBF24) !important; }
+
+/* ---------------------------------------------------------------------- */
+/* Badges                                                                   */
+/* ---------------------------------------------------------------------- */
+
+.badge{
+  border-radius:999px;
+  font-weight:600;
+  padding:.4em .75em;
+  font-size:.72rem;
+  letter-spacing:.02em;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Alerts                                                                   */
+/* ---------------------------------------------------------------------- */
+
+.alert{
+  border:none;
+  border-radius:var(--radius-sm);
+  box-shadow:var(--shadow);
+  padding:1rem 1.2rem;
+}
+
+.alert-success{ background:#EAFBF1; color:#15803D; }
+.alert-danger{ background:#FDECEC; color:#B91C1C; }
+.alert-warning{ background:#FEF6E7; color:#B45309; }
+.alert-info{ background:#EEF2FF; color:#4338CA; }
+
+/* ---------------------------------------------------------------------- */
+/* Lists / recent expenses                                                 */
+/* ---------------------------------------------------------------------- */
+
+.list-group-item{
+  border-color:var(--border) !important;
+  background:transparent;
+  transition:background 200ms ease;
+}
+
+.list-group-item:hover{
+  background:#FBFAFF;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Dropdown                                                                 */
+/* ---------------------------------------------------------------------- */
+
+.dropdown-menu{
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:var(--shadow-hover);
+  padding:8px;
+}
+
+.dropdown-item{
+  border-radius:10px;
+  padding:.5rem .75rem;
+  font-size:.9rem;
+}
+
+.dropdown-item:hover{
+  background:#F5F4FF;
+  color:var(--primary);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Responsive                                                               */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 991.98px){
+  .fx-sidebar{
+    transform:translateX(-100%);
+  }
+  .fx-main{
+    margin-left:0;
+    padding:20px 20px 90px;
+  }
+  .fx-mobile-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    padding:14px 20px;
+    position:sticky;
+    top:0;
+    z-index:1020;
+  }
+  .fx-mobile-topbar .fx-logo{
+    display:flex; align-items:center; gap:8px;
+    font-weight:800; color:var(--text); font-size:1.15rem;
+  }
+  .fx-mobile-topbar .fx-logo i{ color:var(--primary); }
+
+  .fx-bottom-nav{
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    position:fixed;
+    bottom:0; left:0; right:0;
+    background:#fff;
+    border-top:1px solid var(--border);
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+    z-index:1030;
+    box-shadow:0 -4px 20px rgba(17,24,39,.06);
+  }
+  .fx-bottom-nav a{
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    color:var(--text-secondary);
+    font-size:.65rem;
+    padding:4px 8px;
+    border-radius:10px;
+  }
+  .fx-bottom-nav a i{ font-size:1.15rem; }
+  .fx-bottom-nav a.active{ color:var(--primary); }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px){
+  .fx-main{ padding:28px 28px 56px; }
+}
+
+@media (max-width: 575.98px){
+  .card .card-body{ padding:1.25rem; }
+  .fx-main h2.fw-bold{ font-size:1.4rem; }
+}

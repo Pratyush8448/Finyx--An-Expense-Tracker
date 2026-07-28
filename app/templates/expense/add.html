@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Expense | Fynix
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <!-- Page Header -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                <i class="bi bi-wallet2 text-danger"></i>
+
+                Add New Expense
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Record a new expense for your monthly budget.
+
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('expense.list_expenses') }}"
+            class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white">
+
+                    <h5 class="mb-0">
+
+                        Expense Details
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <!-- Category & Amount -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.category.label(class="form-label fw-semibold") }}
+
+                                {{ form.category(class="form-select") }}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.amount.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+
+                                        ₹
+
+                                    </span>
+
+                                    {{ form.amount(
+                                        class="form-control",
+                                        placeholder="Enter amount"
+                                    ) }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Date & Merchant -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.expense_date.label(class="form-label fw-semibold") }}
+
+                                {{ form.expense_date(class="form-control") }}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                {{ form.merchant.label(class="form-label fw-semibold") }}
+
+                                {{ form.merchant(
+                                    class="form-control",
+                                    placeholder="Restaurant, Petrol Pump, Amazon..."
+                                ) }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Payment Method -->
+
+                        <div class="mb-3">
+
+                            {{ form.payment_method.label(class="form-label fw-semibold") }}
+
+                            {{ form.payment_method(class="form-select") }}
+
+                        </div>
+
+                        <!-- Notes -->
+
+                        <div class="mb-4">
+
+                            {{ form.notes.label(class="form-label fw-semibold") }}
+
+                            {{ form.notes(
+                                class="form-control",
+                                rows="4",
+                                placeholder="Optional notes about this expense..."
+                            ) }}
+
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a
+                                href="{{ url_for('expense.list_expenses') }}"
+                                class="btn btn-outline-secondary">
+
+                                Cancel
+
+                            </a>
+
+                            {{ form.submit(
+                                class="btn btn-danger px-4"
+                            ) }}
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

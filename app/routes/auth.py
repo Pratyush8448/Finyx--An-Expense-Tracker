@@ -96,12 +96,6 @@ def login():
 
             next_page = request.args.get("next")
 
-            if not ProfileService.is_profile_complete():
-
-                return redirect(
-                    url_for("profile.edit_profile")
-                )
-
             return redirect(
                 next_page or
                 url_for("dashboard.home")

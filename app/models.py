@@ -4,6 +4,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
 from sqlalchemy import Numeric
+from enum import Enum
 
 
 # ==========================================================
@@ -157,10 +158,10 @@ class User(UserMixin, BaseModel):
         cascade="all, delete-orphan"
     )
 
-    fixed_deposits = db.relationship(
-        "FixedDeposit",
-        back_populates="user",
-        cascade="all, delete-orphan"
+    deposits = db.relationship(
+    "Deposit",
+    back_populates="user",
+    cascade="all, delete-orphan"
     )
 
     goals = db.relationship(
@@ -373,6 +374,17 @@ class MonthlyFinance(BaseModel):
         back_populates="monthly_finances"
     )
 
+    @property
+    def available_budget(self):
+        """
+        Calculate the available budget for the month.
+        """
+        return (
+            self.monthly_income -
+            self.target_savings
+        )
+
+
     __table_args__ = (
         db.UniqueConstraint(
             "user_id",
@@ -490,7 +502,7 @@ class MonthlyBudget(BaseModel):
     )
 
     month = db.Column(
-        db.Integer,
+        db.SmallInteger,
         nullable=False
     )
 
@@ -710,18 +722,25 @@ class Investment(BaseModel):
         return f"<Investment {self.name}>"
 
 
+class DepositType(Enum):
+    """
+    Type of bank deposit.
+    """
 
+    FD = "Fixed Deposit"
+    RD = "Recurring Deposit"
 
 # ==========================================================
 # Fixed Deposit Model
 # ==========================================================
 
-class FixedDeposit(BaseModel):
+class Deposit(BaseModel):
     """
-    Stores fixed deposit information.
+    Stores both Fixed Deposits (FD) and
+    Recurring Deposits (RD).
     """
 
-    __tablename__ = "fixed_deposits"
+    __tablename__ = "deposits"
 
     user_id = db.Column(
         db.Integer,
@@ -729,41 +748,80 @@ class FixedDeposit(BaseModel):
         nullable=False
     )
 
-    bank_name = db.Column(db.String(100), nullable=False)
+    deposit_type = db.Column(
+        db.Enum(DepositType),
+        nullable=False
+    )
 
-    fd_amount = db.Column(
-    Numeric(12, 2),
-    nullable=False
-)
+    bank_name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    deposit_name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    principal_amount = db.Column(
+        Numeric(12, 2),
+        nullable=False
+    )
+
+    monthly_deposit = db.Column(
+        Numeric(12, 2),
+        nullable=True
+    )
 
     interest_rate = db.Column(
-    Numeric(12, 2),
-    nullable=False
-)
+        Numeric(5, 2),
+        nullable=False
+    )
 
-    start_date = db.Column(db.Date, nullable=False)
+    tenure_months = db.Column(
+        db.Integer,
+        nullable=False
+    )
 
-    maturity_date = db.Column(db.Date, nullable=False)
+    start_date = db.Column(
+        db.Date,
+        nullable=False
+    )
+
+    maturity_date = db.Column(
+        db.Date,
+        nullable=False
+    )
 
     maturity_amount = db.Column(
-    Numeric(12, 2),
-    nullable=False
-)
+        Numeric(12, 2),
+        nullable=True
+    )
+
+    current_value = db.Column(
+        Numeric(12, 2),
+        nullable=True
+    )
 
     penalty = db.Column(
-    Numeric(12, 2),
-    nullable=False
-)
+        Numeric(12, 2),
+        nullable=True
+    )
 
-    notes = db.Column(db.Text)
+    notes = db.Column(
+        db.Text,
+        nullable=True
+    )
 
     user = db.relationship(
         "User",
-        back_populates="fixed_deposits"
+        back_populates="deposits"
     )
 
     def __repr__(self):
-        return f"<FD {self.bank_name}>"
+        return (
+            f"<Deposit {self.deposit_name}>"
+        )
 
 
 
@@ -813,7 +871,18 @@ class Goal(BaseModel):
     def __repr__(self):
         return f"<Goal {self.title}>"
 
+class ExpenseFrequency(Enum):
+    """
+    Frequency of recurring expenses.
+    """
 
+    DAILY = "Daily"
+
+    WEEKLY = "Weekly"
+
+    MONTHLY = "Monthly"
+
+    YEARLY = "Yearly"
 
 # ==========================================================
 # Recurring Expense Model
@@ -849,7 +918,7 @@ class RecurringExpense(BaseModel):
 )
 
     frequency = db.Column(
-        db.String(20),
+        db.Enum(ExpenseFrequency),
         nullable=False
     )
 

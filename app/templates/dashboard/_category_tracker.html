@@ -1,0 +1,184 @@
+<hr class="my-5">
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h3>
+
+        Category Budget Tracker
+
+    </h3>
+
+    <a
+        href="{{ url_for('monthly_budget.list_budgets') }}"
+        class="btn btn-outline-primary btn-sm">
+
+        Manage Budgets
+
+    </a>
+
+</div>
+
+{% if category_statistics %}
+
+<div class="row g-4">
+
+    {% for item in category_statistics %}
+
+    <div class="col-xl-4 col-lg-6">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <!-- Category Name -->
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+
+                        {% if item.category.icon %}
+
+                            <i class="bi {{ item.category.icon }} text-primary"></i>
+
+                        {% endif %}
+
+                        {{ item.category.name }}
+
+                    </h5>
+
+                    <span
+                        class="badge
+                        {% if item.status == 'Overspent' %}
+                            bg-danger
+                        {% elif item.status == 'Warning' %}
+                            bg-warning text-dark
+                        {% else %}
+                            bg-success
+                        {% endif %}">
+
+                        {{ item.status }}
+
+                    </span>
+
+                </div>
+
+                <!-- Progress -->
+
+                <div class="progress mb-3" style="height:12px;">
+
+                    <div
+                        class="progress-bar
+                        {% if item.status == 'Overspent' %}
+                            bg-danger
+                        {% elif item.status == 'Warning' %}
+                            bg-warning
+                        {% else %}
+                            bg-success
+                        {% endif %}"
+                        role="progressbar"
+                        style="width: {{ [item.percentage, 100]|min }}%;">
+
+                    </div>
+
+                </div>
+
+                <div class="text-end text-muted mb-3">
+
+                    {{ item.percentage }}%
+
+                </div>
+
+                <div class="row text-center">
+
+                    <div class="col-4">
+
+                        <small class="text-muted">
+
+                            Budget
+
+                        </small>
+
+                        <h6 class="mt-1">
+
+                            ₹{{ item.budget }}
+
+                        </h6>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <small class="text-muted">
+
+                            Spent
+
+                        </small>
+
+                        <h6 class="mt-1 text-danger">
+
+                            ₹{{ item.spent }}
+
+                        </h6>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <small class="text-muted">
+
+                            Remaining
+
+                        </small>
+
+                        <h6 class="mt-1
+                            {% if item.remaining < 0 %}
+                                text-danger
+                            {% else %}
+                                text-success
+                            {% endif %}">
+
+                            ₹{{ item.remaining }}
+
+                        </h6>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+
+                    <span class="text-muted">
+
+                        Daily Average
+
+                    </span>
+
+                    <strong>
+
+                        ₹{{ item.daily_average }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+
+    No budgets have been created for this month.
+
+</div>
+
+{% endif %}
