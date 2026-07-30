@@ -21,6 +21,8 @@ class ExpenseService:
         ).order_by(
             Expense.expense_date.desc()
         ).all()
+        
+        
 
     @staticmethod
     def create_expense(user_id, form):
@@ -37,6 +39,7 @@ class ExpenseService:
 
         db.session.add(expense)
         db.session.commit()
+
 
         return expense
 

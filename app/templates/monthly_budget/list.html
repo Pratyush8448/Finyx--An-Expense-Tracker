@@ -8,17 +8,72 @@ Monthly Budgets | Fynix
 
 <div class="d-flex justify-content-between align-items-center mb-4">
 
-    <h2>Monthly Budgets</h2>
+    <div>
 
-    <a
-        href="{{ url_for('monthly_budget.add_budget') }}"
-        class="btn btn-primary">
+        <h2 class="mb-1">
 
-        <i class="bi bi-plus-circle"></i>
+            Monthly Budgets
 
-        Add Budget
+            {% if finance.budget_locked %}
 
-    </a>
+            <span class="badge bg-danger">
+                Month Closed
+            </span>
+
+            {% else %}
+
+            <span class="badge bg-success">
+                Open Month
+            </span>
+
+            {% endif %}
+
+        </h2>
+
+    </div>
+
+    <div>
+
+        {% if not finance.budget_locked %}
+
+        <a
+            href="{{ url_for('monthly_budget.add_budget') }}"
+            class="btn btn-primary"
+        >
+
+            <i class="bi bi-plus-circle"></i>
+
+            Add Budget
+
+        </a>
+
+        <a
+            href="{{ url_for('monthly_budget.close_month') }}"
+            class="btn btn-success"
+        >
+
+            <i class="bi bi-check-circle"></i>
+
+            Close Month
+
+        </a>
+
+        {% else %}
+
+        <button
+            class="btn btn-secondary"
+            disabled
+        >
+
+            <i class="bi bi-lock-fill"></i>
+
+            Month Closed
+
+        </button>
+
+        {% endif %}
+
+    </div>
 
 </div>
 

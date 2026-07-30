@@ -13,15 +13,27 @@ class Config:
     # ------------------------------------------------------------------
     # Flask
     # ------------------------------------------------------------------
-    SECRET_KEY = os.getenv("SECRET_KEY")
+    SECRET_KEY = os.getenv(
+        "SECRET_KEY",
+        os.urandom(32).hex()
+    )
 
     # ------------------------------------------------------------------
     # Database
     # ------------------------------------------------------------------
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "sqlite:///expense_tracker.db"
-    )
+    database_url = os.getenv(
+    "DATABASE_URL",
+    "sqlite:///expense_tracker.db"
+)
+
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://",
+            "postgresql://",
+            1
+        )
+
+    SQLALCHEMY_DATABASE_URI = database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # ------------------------------------------------------------------
@@ -32,13 +44,17 @@ class Config:
     SESSION_USE_SIGNER = True
 
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SECURE = False          # Change to True in production (HTTPS)
     SESSION_COOKIE_SAMESITE = "Lax"
 
     REMEMBER_COOKIE_HTTPONLY = True
-    REMEMBER_COOKIE_SECURE = False         # Change to True in production
     REMEMBER_COOKIE_DURATION = timedelta(days=7)
+    SESSION_COOKIE_SECURE = os.getenv(
+        "FLASK_ENV"
+    ) == "production"
 
+    REMEMBER_COOKIE_SECURE = os.getenv(
+        "FLASK_ENV"
+    ) == "production"
     # ------------------------------------------------------------------
     # File Upload Configuration
     # ------------------------------------------------------------------

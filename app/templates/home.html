@@ -1,0 +1,910 @@
+{% extends "base.html" %}
+
+{% block title %}
+Fynix | Personal Finance Manager
+{% endblock %}
+
+{% block content %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div class="fynix-page">
+<style>
+
+  .fynix-page{
+    --fx-bg: #FFFFFF;
+    --fx-bg-soft: #F4F8FD;
+    --fx-bg-softer: #EAF1FB;
+    --fx-surface: rgba(16,54,110,0.035);
+    --fx-surface-strong: rgba(16,54,110,0.065);
+    --fx-border: rgba(16,54,110,0.12);
+    --fx-text: #0F2440;
+    --fx-text-muted: #5B6B84;
+    --fx-blue: #1657D0;
+    --fx-blue-soft: #4A85F2;
+    --fx-navy: #0B1E42;
+    --fx-orange: #FF6A24;
+    --fx-orange-soft: #FF8F52;
+
+    background: var(--fx-bg);
+    color: var(--fx-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .fynix-page .fx-serif{
+    font-family: 'Fraunces', Georgia, serif;
+  }
+
+  .fynix-page .fx-mono{
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+  }
+
+  .fynix-page a{ color: inherit; }
+
+  .fynix-page ::selection{
+    background: var(--fx-orange);
+    color: #FFFFFF;
+  }
+
+  .fynix-page *:focus-visible{
+    outline: 2px solid var(--fx-blue);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Eyebrow labels ---------- */
+  .fynix-page .fx-eyebrow{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fx-blue);
+    font-weight: 600;
+  }
+  .fynix-page .fx-eyebrow::before{
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: var(--fx-blue);
+    display: inline-block;
+  }
+
+  .fynix-page .fx-eyebrow.on-dark{
+    color: var(--fx-orange-soft);
+  }
+  .fynix-page .fx-eyebrow.on-dark::before{
+    background: var(--fx-orange-soft);
+  }
+
+  /* ---------- Hero ---------- */
+  .fynix-hero{
+    position: relative;
+    padding: clamp(3.5rem, 8vw, 7rem) 0 clamp(2.5rem, 6vw, 5rem);
+    overflow: hidden;
+  }
+
+  .fynix-hero::before{
+    content: "";
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 60vw;
+    height: 60vw;
+    max-width: 700px;
+    max-height: 700px;
+    background: radial-gradient(circle, rgba(22,87,208,0.10) 0%, rgba(22,87,208,0) 70%);
+    pointer-events: none;
+  }
+
+  .fynix-hero::after{
+    content: "";
+    position: absolute;
+    bottom: -15%;
+    left: -10%;
+    width: 45vw;
+    height: 45vw;
+    max-width: 500px;
+    max-height: 500px;
+    background: radial-gradient(circle, rgba(255,106,36,0.10) 0%, rgba(255,106,36,0) 70%);
+    pointer-events: none;
+  }
+
+  .fynix-hero .fx-spark{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .fynix-hero h1{
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+    margin-top: 1rem;
+  }
+
+  .fynix-hero h1 .fx-accent{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    background: linear-gradient(100deg, var(--fx-blue), var(--fx-orange));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .fynix-hero .lead{
+    color: var(--fx-text-muted) !important;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    max-width: 34rem;
+    line-height: 1.65;
+  }
+
+  .fx-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.7rem;
+    border-radius: 999px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .fx-btn-solid{
+    background: linear-gradient(100deg, var(--fx-orange), var(--fx-orange-soft));
+    color: #FFFFFF;
+    box-shadow: 0 8px 24px -8px rgba(255,106,36,0.45);
+  }
+  .fx-btn-solid:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -8px rgba(255,106,36,0.55);
+    color: #FFFFFF;
+  }
+
+  .fx-btn-ghost{
+    background: transparent;
+    color: var(--fx-blue);
+    border: 1px solid rgba(22,87,208,0.35);
+  }
+  .fx-btn-ghost:hover{
+    background: rgba(22,87,208,0.06);
+    border-color: var(--fx-blue);
+    color: var(--fx-blue);
+    transform: translateY(-2px);
+  }
+
+  .fx-btn-ghost.on-dark{
+    color: #FFFFFF;
+    border-color: rgba(255,255,255,0.35);
+  }
+  .fx-btn-ghost.on-dark:hover{
+    background: rgba(255,255,255,0.08);
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+  }
+
+  .fynix-hero .fx-cta-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  .fx-hero-visual{
+    position: relative;
+  }
+
+  .fx-hero-frame{
+    position: relative;
+    border-radius: 24px;
+    background: var(--fx-bg-soft);
+    border: 1px solid var(--fx-border);
+    padding: 1rem;
+    box-shadow: 0 24px 48px -24px rgba(15,36,64,0.18);
+  }
+
+  .fx-hero-frame img{
+    border-radius: 16px;
+    display: block;
+    width: 100%;
+  }
+
+  .fx-float-chip{
+    position: absolute;
+    bottom: -1.2rem;
+    left: -1.2rem;
+    background: #FFFFFF;
+    border: 1px solid var(--fx-border);
+    border-radius: 16px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    box-shadow: 0 16px 32px -12px rgba(15,36,64,0.18);
+  }
+
+  .fx-float-chip .fx-dot{
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,106,36,0.12);
+    color: var(--fx-orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .fx-float-chip strong{
+    font-family: 'Space Grotesk', sans-serif;
+    display: block;
+    font-size: 0.95rem;
+    color: var(--fx-text);
+  }
+  .fx-float-chip span{
+    color: var(--fx-text-muted);
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 991px){
+    .fx-float-chip{ display: none; }
+  }
+
+  /* ---------- Features ---------- */
+  .fynix-features{
+    padding: clamp(3rem, 7vw, 5.5rem) 0;
+    background: var(--fx-bg-soft);
+    position: relative;
+  }
+
+  .fynix-features .fx-heading{
+    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+    font-weight: 400;
+    margin-top: 0.75rem;
+    max-width: 30rem;
+    color: var(--fx-text);
+  }
+
+  .fynix-features .fx-sub{
+    color: var(--fx-text-muted);
+    max-width: 28rem;
+  }
+
+  .fx-card{
+    background: #FFFFFF;
+    border: 1px solid var(--fx-border);
+    border-radius: 20px;
+    padding: 2rem 1.6rem;
+    height: 100%;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .fx-card:hover{
+    transform: translateY(-6px);
+    border-color: rgba(255,106,36,0.35);
+    box-shadow: 0 20px 40px -24px rgba(15,36,64,0.2);
+  }
+
+  .fx-card .fx-icon{
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .fx-card .fx-icon.blue{ background: rgba(22,87,208,0.10); color: var(--fx-blue); }
+  .fx-card .fx-icon.orange{ background: rgba(255,106,36,0.12); color: var(--fx-orange); }
+
+  .fx-card h4{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--fx-text);
+  }
+
+  .fx-card p{
+    color: var(--fx-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-bottom: 0;
+  }
+
+  /* ---------- Stats ---------- */
+  .fynix-stats{
+    padding: clamp(3rem, 6vw, 4.5rem) 0;
+  }
+
+  .fx-stat-strip{
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--fx-border);
+    border-bottom: 1px solid var(--fx-border);
+  }
+
+  .fx-stat{
+    flex: 1 1 220px;
+    padding: 1.8rem 1rem;
+    text-align: center;
+    border-right: 1px solid var(--fx-border);
+  }
+  .fx-stat:last-child{ border-right: none; }
+
+  .fx-stat h2{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3vw, 2.3rem);
+    color: var(--fx-blue);
+    margin-bottom: 0.3rem;
+  }
+
+  .fx-stat:nth-child(even) h2{
+    color: var(--fx-orange);
+  }
+
+  .fx-stat p{
+    color: var(--fx-text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 0;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- CTA ---------- */
+  .fynix-cta{
+    padding: clamp(3.5rem, 7vw, 6rem) 0;
+    background: linear-gradient(135deg, var(--fx-navy), var(--fx-blue));
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    color: #FFFFFF;
+  }
+
+  .fynix-cta::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(255,106,36,0.18), transparent 65%);
+  }
+
+  .fynix-cta h2{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    position: relative;
+    color: #FFFFFF;
+  }
+
+  .fynix-cta .lead{
+    color: rgba(255,255,255,0.78);
+    position: relative;
+    margin-bottom: 1.8rem;
+  }
+
+  .fynix-cta .fx-btn{ position: relative; }
+
+  /* ---------- Footer ---------- */
+  .fynix-footer{
+    background: var(--fx-navy);
+    padding: clamp(2.5rem, 5vw, 3.5rem) 0 2rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .fynix-footer h5{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #FFFFFF;
+  }
+
+  .fynix-footer p, .fynix-footer a{
+    color: rgba(255,255,255,0.65) !important;
+    font-size: 0.92rem;
+  }
+
+  .fynix-footer a{
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .fynix-footer a:hover{
+    color: var(--fx-orange-soft) !important;
+  }
+
+  .fynix-footer hr{
+    border-color: rgba(255,255,255,0.12);
+    opacity: 1;
+  }
+
+  .fynix-footer small{
+    color: rgba(255,255,255,0.55);
+    font-size: 0.8rem;
+  }
+
+  .fynix-footer .fx-contact-row{
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+  .fynix-footer .fx-contact-row i{
+    color: var(--fx-orange-soft);
+    width: 1.1rem;
+  }
+
+  @media (max-width: 575px){
+    .fx-cta-row{ flex-direction: column; align-items: stretch; }
+    .fx-cta-row .fx-btn{ width: 100%; }
+    .fx-stat{ flex: 1 1 45%; border-right: none; border-bottom: 1px solid var(--fx-border); }
+    .fx-stat:nth-child(2n){ border-right: none; }
+  }
+
+</style>
+
+<!-- Hero Section -->
+<section class="fynix-hero">
+
+    <svg class="fx-spark" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="0,380 150,340 300,400 450,260 600,300 750,150 900,220 1050,80 1200,140"
+                  fill="none" stroke="#1657D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
+        <polyline points="0,420 150,400 300,430 450,360 600,380 750,300 900,340 1050,250 1200,290"
+                  fill="none" stroke="#FF6A24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
+    </svg>
+
+    <div class="container position-relative">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+
+                <span class="fx-eyebrow">Personal Finance, Simplified</span>
+
+                <h1>
+
+                    Take control of your
+                    <span class="fx-accent">financial future</span>
+
+                </h1>
+
+                <p class="lead mt-4">
+
+                    Fynix helps you manage your monthly budgets,
+                    track expenses, monitor savings, manage
+                    investments and achieve your financial goals —
+                    all in one place.
+
+                </p>
+
+                <div class="mt-4 fx-cta-row">
+
+                    <a
+                        href="{{ url_for('auth.register') }}"
+                        class="fx-btn fx-btn-solid"
+                    >
+                        Get Started
+                    </a>
+
+                    <a
+                        href="{{ url_for('auth.login') }}"
+                        class="fx-btn fx-btn-ghost"
+                    >
+                        Login
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="fx-hero-visual">
+
+                    <div class="fx-hero-frame">
+                        <img
+                            src="{{ url_for('static', filename='images/finance-dashboard.png') }}"
+                            class="img-fluid"
+                            alt="Dashboard"
+                        >
+                    </div>
+
+                    <div class="fx-float-chip">
+                        <span class="fx-dot"><i class="bi bi-graph-up-arrow"></i></span>
+                        <span>
+                            <strong>+18.4%</strong>
+                            <span>Savings this month</span>
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Features -->
+<section class="fynix-features">
+
+    <div class="container">
+
+        <div class="mb-5">
+
+            <span class="fx-eyebrow">What's Inside</span>
+
+            <h2 class="fx-heading">
+
+                Everything you need, nothing you don't
+
+            </h2>
+
+            <p class="fx-sub mt-2">
+
+                Powerful financial tools built into one application.
+
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="fx-card">
+
+                    <div class="fx-icon blue"><i class="bi bi-wallet2"></i></div>
+
+                    <h4>
+
+                        Monthly Budget
+
+                    </h4>
+
+                    <p>
+
+                        Create budgets and keep spending under control.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="fx-card">
+
+                    <div class="fx-icon orange"><i class="bi bi-cash-stack"></i></div>
+
+                    <h4>
+
+                        Expense Tracking
+
+                    </h4>
+
+                    <p>
+
+                        Record every expense and monitor where your money goes.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="fx-card">
+
+                    <div class="fx-icon blue"><i class="bi bi-piggy-bank"></i></div>
+
+                    <h4>
+
+                        Savings
+
+                    </h4>
+
+                    <p>
+
+                        Build savings month after month automatically.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="fx-card">
+
+                    <div class="fx-icon orange"><i class="bi bi-graph-up-arrow"></i></div>
+
+                    <h4>
+
+                        Investments
+
+                    </h4>
+
+                    <p>
+
+                        Track your investments and monitor portfolio growth.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="fx-card">
+
+                    <div class="fx-icon blue"><i class="bi bi-bullseye"></i></div>
+
+                    <h4>
+
+                        Financial Goals
+
+                    </h4>
+
+                    <p>
+
+                        Plan and achieve your long-term financial dreams.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="fx-card">
+
+                    <div class="fx-icon orange"><i class="bi bi-bar-chart-line"></i></div>
+
+                    <h4>
+
+                        Reports & Analytics
+
+                    </h4>
+
+                    <p>
+
+                        Understand your finances with visual insights.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Statistics -->
+<section class="fynix-stats">
+
+    <div class="container">
+
+        <div class="fx-stat-strip">
+
+            <div class="fx-stat">
+
+                <h2 class="fx-mono">
+
+                    8+
+
+                </h2>
+                <p>
+
+                    Finance Modules
+
+                </p>
+
+            </div>
+
+            <div class="fx-stat">
+
+                <h2 class="fx-mono">
+
+                    100%
+
+                </h2>
+                <p>
+
+                    Secure Authentication
+
+                </p>
+
+            </div>
+
+            <div class="fx-stat">
+
+                <h2 class="fx-mono">
+
+                    24/7
+
+                </h2>
+                <p>
+
+                    Personal Finance Tracking
+
+                </p>
+
+            </div>
+
+            <div class="fx-stat">
+
+                <h2 class="fx-mono">
+
+                    Unlimited
+
+                </h2>
+                <p>
+
+                    Budget Categories
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CTA -->
+<section class="fynix-cta">
+
+    <div class="container">
+
+        <span class="fx-eyebrow on-dark">Ready When You Are</span>
+
+        <h2 class="mt-3">
+
+            Start managing your finances today
+
+        </h2>
+
+        <p class="lead">
+
+            Join Fynix and build better financial habits.
+
+        </p>
+
+        <a
+            href="{{ url_for('auth.register') }}"
+            class="fx-btn fx-btn-solid"
+        >
+            Create Free Account
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Footer -->
+<footer class="fynix-footer">
+
+    <div class="container">
+
+        <div class="row g-4">
+
+            <!-- Project -->
+
+            <div class="col-md-6">
+
+                <h5>
+
+                    Fynix
+
+                </h5>
+
+                <p>
+
+                    A modern personal finance management platform built to help
+                    users track expenses, manage budgets, monitor savings,
+                    investments, deposits and achieve financial goals.
+
+                </p>
+
+            </div>
+
+            <!-- Contact -->
+
+            <div class="col-md-6">
+
+                <h5>
+
+                    Contact
+
+                </h5>
+
+                <p class="fx-contact-row mb-2">
+
+                    <i class="bi bi-envelope-fill"></i>
+
+                    <a
+                        href="mailto:YOUR_EMAIL@gmail.com"
+                    >
+                        pratyushnishank286@gmail.com
+                    </a>
+
+                </p>
+
+                <p class="fx-contact-row mb-2">
+
+                    <i class="bi bi-globe"></i>
+
+                    <a
+                        href="https://pratyush-nishank-portfolio.vercel.app/"
+                        target="_blank"
+                    >
+                        Portfolio Website
+                    </a>
+
+                </p>
+
+                <p class="fx-contact-row mb-0">
+
+                    <i class="bi bi-github"></i>
+
+                    <a
+                        href="https://github.com/Pratyush8448/"
+                        target="_blank"
+                    >
+                        GitHub
+                    </a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <div class="text-center">
+
+            <small>
+
+                © 2026 Fynix. All Rights Reserved.
+
+                <br>
+
+                Designed & Developed by
+                <strong>Pratyush Pulak Nishank</strong>
+
+            </small>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</div>
+
+{% endblock %}

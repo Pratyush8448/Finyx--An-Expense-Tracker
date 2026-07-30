@@ -5,6 +5,7 @@ from flask import (
     render_template,
     url_for
 )
+from flask import request
 
 from flask import session
 from datetime import datetime
@@ -17,9 +18,11 @@ from flask_login import (
 )
 
 from app.forms.monthly_budget_forms import MonthlyBudgetForm
-from app.models import Category, MonthlyBudget
+from app.models import Category, MonthlyBudget, Savings
 from app.services.monthly_budget_service import MonthlyBudgetService
-
+from app.services.monthly_closure_service import (
+    MonthlyClosureService
+)
 
 monthly_budget_bp = Blueprint(
     "monthly_budget",
@@ -70,16 +73,6 @@ def list_budgets():
         user_id=current_user.id
     ).all()
 
-    print("\n===== ALL BUDGETS =====")
-
-    for b in all_budgets:
-        print(
-            f"ID={b.id}, "
-            f"Category={b.category.name}, "
-            f"Month={b.month}, "
-            f"Year={b.year}, "
-            f"Amount={b.allocated_amount}"
-        )
 
     total_allocated = MonthlyBudgetService.total_allocated_budget(
     current_user.id,
@@ -281,6 +274,93 @@ def delete_budget(budget_id):
     flash(
         "Budget deleted successfully.",
         "success"
+    )
+
+    return redirect(
+        url_for("monthly_budget.list_budgets")
+    )
+
+
+@monthly_budget_bp.route(
+    "/close",
+    methods=["GET"]
+)
+@login_required
+def close_month():
+
+    today = datetime.now()
+
+    selected_year = session.get(
+        "selected_year",
+        today.year
+    )
+
+    selected_month = session.get(
+        "selected_month",
+        today.month
+    )
+
+    success, result = MonthlyClosureService.close_month(
+        current_user.id,
+        selected_year,
+        selected_month
+    )
+
+    if not success:
+
+        flash(
+            result,
+            "warning"
+        )
+
+        return redirect(
+            url_for("monthly_budget.list_budgets")
+        )
+
+    savings_accounts = Savings.query.filter_by(
+        user_id=current_user.id
+    ).all()
+
+    return render_template(
+        "monthly_budget/close_month.html",
+        summary=result,
+        savings_accounts=savings_accounts
+    )
+
+
+@monthly_budget_bp.route(
+    "/close/confirm",
+    methods=["POST"]
+)
+@login_required
+def confirm_close_month():
+
+    today = datetime.now()
+
+    selected_year = session.get(
+        "selected_year",
+        today.year
+    )
+
+    selected_month = session.get(
+        "selected_month",
+        today.month
+    )
+
+    savings_id = request.form.get(
+        "savings_id",
+        type=int
+    )
+
+    success, message = MonthlyClosureService.confirm_close_month(
+        user_id=current_user.id,
+        year=selected_year,
+        month=selected_month
+    )
+
+    flash(
+        message,
+        "success" if success else "danger"
     )
 
     return redirect(

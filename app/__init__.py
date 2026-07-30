@@ -1,7 +1,7 @@
 import os
 
 from flask import Flask, render_template
-
+from werkzeug.middleware.proxy_fix import ProxyFix
 from app.config.config import config
 from app.extensions import (
     csrf,
@@ -21,6 +21,11 @@ def create_app(config_name=None):
 
     app = Flask(__name__, instance_relative_config=True)
 
+    app.wsgi_app = ProxyFix(
+        app.wsgi_app,
+        x_proto=1,
+        x_host=1
+    )
     # ---------------------------------------------------------
     # Load Configuration
     # ---------------------------------------------------------
@@ -77,8 +82,9 @@ def create_app(config_name=None):
     from app.routes.monthly_budget import monthly_budget_bp
     from app.routes.recurring_expense import recurring_expense_bp
     from app.routes.deposit import deposit_bp
+    from app.routes.home import home_bp
 
-
+    app.register_blueprint(home_bp)
     app.register_blueprint(auth_bp)
 
     app.register_blueprint(

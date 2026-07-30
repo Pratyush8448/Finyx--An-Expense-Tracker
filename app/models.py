@@ -189,6 +189,15 @@ class User(UserMixin, BaseModel):
         cascade="all, delete-orphan"
     )
 
+    monthly_closures = db.relationship(
+        "MonthlyClosure",
+        backref="user",
+        lazy=True,
+        cascade="all, delete-orphan"
+    )
+
+
+
 
     monthly_finances = db.relationship(
     "MonthlyFinance",
@@ -399,6 +408,43 @@ class MonthlyFinance(BaseModel):
             f"<MonthlyFinance "
             f"{self.month}/{self.year}>"
         )
+
+
+
+
+class MonthlyClosure(db.Model):
+    __tablename__ = "monthly_closures"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    year = db.Column(db.Integer, nullable=False)
+    month = db.Column(db.Integer, nullable=False)
+
+    total_budget = db.Column(db.Float, nullable=False)
+    total_expense = db.Column(db.Float, nullable=False)
+    unused_budget = db.Column(db.Float, nullable=False)
+
+    savings_added = db.Column(db.Float, nullable=False)
+
+    closed_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "user_id",
+            "year",
+            "month",
+            name="uq_month_closure"
+        ),
+    )
 
 
 
@@ -672,6 +718,13 @@ class Savings(BaseModel):
     user = db.relationship(
         "User",
         back_populates="savings"
+    )
+
+
+    transactions = db.relationship(
+        "SavingsTransaction",
+        back_populates="savings",
+        cascade="all, delete-orphan"
     )
 
     def __repr__(self):
@@ -1084,3 +1137,50 @@ class Setting(BaseModel):
 
     def __repr__(self):
         return f"<Setting User={self.user_id}>"
+
+
+
+from app.extensions import db
+from .models import BaseModel
+
+
+class SavingsTransaction(BaseModel):
+    __tablename__ = "savings_transactions"
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    savings_id = db.Column(
+        db.Integer,
+        db.ForeignKey("savings.id"),
+        nullable=False
+    )
+
+    amount = db.Column(
+        db.Numeric(12, 2),
+        nullable=False
+    )
+
+    transaction_type = db.Column(
+        db.String(30),
+        nullable=False
+    )
+
+    description = db.Column(
+        db.String(255)
+    )
+
+    transaction_date = db.Column(
+        db.Date,
+        nullable=False
+    )
+
+    savings = db.relationship(
+        "Savings",
+        back_populates="transactions"
+    )
+
+    user = db.relationship("User")

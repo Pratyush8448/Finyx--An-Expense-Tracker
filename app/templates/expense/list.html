@@ -6,7 +6,7 @@ Expenses | Fynix
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
 
     <div>
 
@@ -16,7 +16,7 @@ Expenses | Fynix
 
         </h2>
 
-        <p class="text-muted">
+        <p class="text-muted mb-0">
 
             View, search and manage your expenses.
 
@@ -26,7 +26,7 @@ Expenses | Fynix
 
     <a
         href="{{ url_for('expense.add_expense') }}"
-        class="btn btn-danger">
+        class="btn btn-danger fx-btn-add">
 
         <i class="bi bi-plus-circle"></i>
 
@@ -56,7 +56,7 @@ Expenses | Fynix
 
             <div class="row g-3">
 
-                <div class="col-md-3">
+                <div class="col-12 col-md-3">
 
                     {{ form.search.label(class="form-label") }}
 
@@ -67,7 +67,7 @@ Expenses | Fynix
 
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
 
                     {{ form.category.label(class="form-label") }}
 
@@ -75,7 +75,7 @@ Expenses | Fynix
 
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
 
                     {{ form.payment_method.label(class="form-label") }}
 
@@ -83,7 +83,7 @@ Expenses | Fynix
 
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
 
                     {{ form.from_date.label(class="form-label") }}
 
@@ -91,7 +91,7 @@ Expenses | Fynix
 
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
 
                     {{ form.to_date.label(class="form-label") }}
 
@@ -99,9 +99,9 @@ Expenses | Fynix
 
                 </div>
 
-                <div class="col-md-1 d-grid">
+                <div class="col-12 col-md-1 d-grid">
 
-                    <label class="form-label">
+                    <label class="form-label d-none d-md-block">
 
                         &nbsp;
 
@@ -123,21 +123,30 @@ Expenses | Fynix
 
 <div class="row mb-4">
 
-    <div class="col-md-4">
+    <div class="col-12 col-sm-6 col-lg-4">
 
-        <div class="card shadow-sm">
+        <div class="card shadow-sm border-0 fx-stat-card fx-stat-danger">
 
-            <div class="card-body">
+            <div class="card-body d-flex align-items-center gap-3">
 
-                <h6>Total Monthly Expense</h6>
+                <i class="bi bi-cash-stack display-6 text-danger flex-shrink-0"></i>
 
-                <h4>
+                <div class="fx-stat-text">
 
-                    {{ finance.currency }}
+                    <p class="text-muted small mb-1">
 
-                    {{ total_expense }}
+                        Total Monthly Expense
 
-                </h4>
+                    </p>
+
+                    <h4 class="fw-bold mb-0 fx-amount">
+
+                        {{ finance.currency }}
+                        {{ total_expense }}
+
+                    </h4>
+
+                </div>
 
             </div>
 
@@ -149,7 +158,9 @@ Expenses | Fynix
 
 {% if expenses %}
 
-<div class="card shadow-sm">
+<!-- Desktop / tablet table -->
+
+<div class="card shadow-sm d-none d-md-block">
 
     <div class="table-responsive">
 
@@ -235,6 +246,90 @@ Expenses | Fynix
         </table>
 
     </div>
+
+</div>
+
+<!-- Mobile card list -->
+
+<div class="d-md-none d-flex flex-column gap-3">
+
+    {% for expense in expenses %}
+
+    <div class="card shadow-sm border-0 fx-expense-card">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+
+                <div>
+
+                    <span class="badge fx-category-badge mb-1">
+
+                        {{ expense.category.name }}
+
+                    </span>
+
+                    <p class="text-muted small mb-0">
+
+                        {{ expense.expense_date }}
+
+                    </p>
+
+                </div>
+
+                <h5 class="fw-bold mb-0 text-danger text-end fx-amount">
+
+                    {{ finance.currency }}
+                    {{ expense.amount }}
+
+                </h5>
+
+            </div>
+
+            <p class="mb-2">
+
+                {{ expense.merchant or "-" }}
+
+            </p>
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <span class="text-muted small">
+
+                    <i class="bi bi-credit-card-2-front"></i>
+
+                    {{ expense.payment_method.value }}
+
+                </span>
+
+                <div class="d-flex gap-2">
+
+                    <a
+                        href="{{ url_for('expense.edit_expense', expense_id=expense.id) }}"
+                        class="btn btn-warning btn-sm">
+
+                        Edit
+
+                    </a>
+
+                    <a
+                        href="{{ url_for('expense.delete_expense', expense_id=expense.id) }}"
+                        class="btn btn-danger btn-sm"
+                        onclick="return confirm('Delete this expense?');">
+
+                        Delete
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
 
 </div>
 

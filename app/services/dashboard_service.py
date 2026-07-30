@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 import calendar
-
+from app.extensions import db
 from app.models import (
     Category,
     Expense,
@@ -55,23 +55,24 @@ class DashboardService:
             for budget in budgets
         )
 
-        start_date = datetime(
-            year,
-            month,
-            1
-        )
-
-        end_date = datetime(
-            year + (month // 12),
-            (month % 12) + 1,
-            1
-        )
-
         expenses = Expense.query.filter(
             Expense.user_id == user_id,
-            Expense.expense_date >= start_date,
-            Expense.expense_date < end_date
+            db.extract("year", Expense.expense_date) == year,
+            db.extract("month", Expense.expense_date) == month
         ).all()
+
+        print("=" * 60)
+        print("Dashboard Expense Query")
+
+        for e in expenses:
+            print(
+                e.id,
+                e.expense_date,
+                e.amount
+            )
+
+        print("Total Retrieved:", len(expenses))
+        print("=" * 60)
 
         total_expense = sum(
             expense.amount
@@ -87,6 +88,7 @@ class DashboardService:
             available_budget -
             total_expense
         )
+
 
         return {
 
@@ -125,11 +127,6 @@ class DashboardService:
         if finance is None:
             return []
 
-        selected_date = datetime(
-            year,
-            month,
-            1
-        )
 
         today = datetime.now()
 
@@ -172,12 +169,14 @@ class DashboardService:
             expenses = Expense.query.filter(
                 Expense.user_id == user_id,
                 Expense.category_id == category.id,
-                Expense.expense_date >= selected_date,
-                Expense.expense_date < datetime(
-                    year + (month // 12),
-                    (month % 12) + 1,
-                    1
-                )
+                db.extract(
+                    "year",
+                    Expense.expense_date
+                ) == year,
+                db.extract(
+                    "month",
+                    Expense.expense_date
+                ) == month
             ).all()
 
             spent = sum(
@@ -210,10 +209,10 @@ class DashboardService:
 
             daily_average = Decimal("0.00")
 
-            if today.day > 0:
+            if days_elapsed > 0:
 
                 daily_average = round(
-                    spent / today.day,
+                    spent / days_elapsed,
                     2
                 )
 

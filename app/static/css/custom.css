@@ -1,28 +1,43 @@
 /* ==========================================================================
-   Fynix — Premium Fintech Theme (Apple x Linear inspired)
+   Fynix — Minimal Fintech Theme (White / Blue / Bright Orange)
    Only visual/CSS overrides. No backend logic here.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root{
-  --bg:#FAFAFC;
-  --primary:#6C63FF;
-  --primary-dark:#5A52E0;
-  --secondary:#8B5CF6;
-  --success:#22C55E;
-  --danger:#EF4444;
-  --warning:#F59E0B;
-  --info:#3B82F6;
-  --text:#111827;
-  --text-secondary:#6B7280;
+  --bg:#F7FAFD;
+  --bg-soft:#EEF4FC;
+
+  --primary:#1657D0;         /* bright blue — brand / primary actions   */
+  --primary-dark:#0F44AC;
+  --primary-tint:#EAF1FD;
+
+  --secondary:#FF6A24;       /* bright orange — accent / CTA highlight  */
+  --secondary-dark:#E85A16;
+  --secondary-tint:#FFEEE5;
+
+  --navy:#0B1E42;            /* deep blue anchor for bars/nav on dark   */
+
+  --success:#16A34A;
+  --success-tint:#E9FAF0;
+  --danger:#E1432C;
+  --danger-tint:#FDECEC;
+  --warning:#FF6A24;         /* tied to brand orange for cohesion       */
+  --warning-tint:#FFEEE5;
+  --info:#1657D0;            /* tied to brand blue                      */
+  --info-tint:#EAF1FD;
+
+  --text:#0F2440;
+  --text-secondary:#5B6B84;
   --card:#FFFFFF;
-  --border:#EFEFF5;
-  --radius:20px;
-  --radius-sm:14px;
-  --shadow:0 4px 24px rgba(17,24,39,.06);
-  --shadow-hover:0 16px 40px rgba(108,99,255,.16);
-  --sidebar-w:260px;
+  --border:#E7ECF4;
+
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 4px 20px rgba(15,36,64,.05);
+  --shadow-hover:0 16px 36px rgba(22,87,208,.14);
+  --sidebar-w:252px;
 }
 
 *{ box-sizing:border-box; }
@@ -35,48 +50,101 @@ html, body{
 
 a{ text-decoration:none; }
 
+h1,h2,h3,h4,h5,h6{
+  font-family:'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing:-.01em;
+  color:var(--text);
+}
+
+::selection{ background:var(--secondary); color:#fff; }
+
+*:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Logged-out top navbar                                                   */
+/* ---------------------------------------------------------------------- */
+
+.navbar.bg-dark{
+  background:var(--navy) !important;
+}
+
+.navbar.bg-dark .navbar-brand{
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+
+.navbar.bg-dark .btn-primary{
+  background:var(--secondary);
+  border:none;
+}
+.navbar.bg-dark .btn-primary:hover{
+  background:var(--secondary-dark);
+}
+
+.navbar.bg-dark .btn-outline-light{
+  border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.35);
+}
+.navbar.bg-dark .btn-outline-light:hover{
+  background:rgba(255,255,255,.1);
+  border-color:#fff;
+}
+
 /* ---------------------------------------------------------------------- */
 /* App shell / layout                                                      */
 /* ---------------------------------------------------------------------- */
 
+html, body{
+  overflow-x:hidden;
+}
+
 .app-shell{
   display:flex;
   min-height:100vh;
+  width:100%;
 }
 
-/* Sidebar */
+/* Sidebar — pinned out of flow, fixed width, never allowed to flex/grow/shrink */
 .fx-sidebar{
-  position:fixed;
+  position:fixed !important;
   top:0; left:0; bottom:0;
-  width:var(--sidebar-w);
+  width:var(--sidebar-w) !important;
+  max-width:var(--sidebar-w);
+  flex:0 0 var(--sidebar-w);
   background:#FFFFFF;
   border-right:1px solid var(--border);
   display:flex;
   flex-direction:column;
-  padding:28px 20px;
+  padding:26px 18px;
   z-index:1030;
   transition:transform 250ms ease;
+  overflow-y:auto;
 }
 
 .fx-sidebar .fx-logo{
   display:flex;
   align-items:center;
-  gap:10px;
-  font-weight:800;
-  font-size:1.35rem;
+  gap:9px;
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:700;
+  font-size:1.3rem;
   color:var(--text);
-  padding:0 8px 28px 8px;
+  padding:0 8px 26px 8px;
 }
 
 .fx-sidebar .fx-logo i{
-  color:var(--primary);
-  font-size:1.4rem;
+  color:var(--secondary);
+  font-size:1.25rem;
 }
 
 .fx-nav{
   display:flex;
   flex-direction:column;
-  gap:4px;
+  gap:3px;
   flex:1;
 }
 
@@ -84,70 +152,78 @@ a{ text-decoration:none; }
   display:flex;
   align-items:center;
   gap:12px;
-  padding:11px 14px;
+  padding:10px 14px;
   border-radius:12px;
   color:var(--text-secondary);
   font-weight:500;
-  font-size:.92rem;
-  transition:all 200ms ease;
+  font-size:.9rem;
+  transition:all 180ms ease;
 }
 
 .fx-nav a i{
-  font-size:1.05rem;
+  font-size:1.02rem;
   width:20px;
   text-align:center;
+  color:var(--text-secondary);
+  transition:color 180ms ease;
 }
 
 .fx-nav a:hover{
-  background:#F5F4FF;
+  background:var(--primary-tint);
   color:var(--primary);
 }
+.fx-nav a:hover i{ color:var(--primary); }
 
 .fx-nav a.active{
-  background:linear-gradient(135deg, rgba(108,99,255,.12), rgba(139,92,246,.10));
-  color:var(--primary);
+  background:var(--primary);
+  color:#fff;
   font-weight:600;
+  box-shadow:0 8px 18px -6px rgba(22,87,208,.45);
 }
+.fx-nav a.active i{ color:#fff; }
 
 .fx-sidebar-footer{
   border-top:1px solid var(--border);
-  padding-top:16px;
-  margin-top:16px;
+  padding-top:14px;
+  margin-top:14px;
 }
 
 /* Main content area */
 .fx-main{
   margin-left:var(--sidebar-w);
-  width:100%;
-  padding:32px 40px 64px;
+  width:calc(100% - var(--sidebar-w));
+  max-width:100%;
+  flex:1 1 auto;
+  min-width:0;
+  padding:30px 38px 64px;
 }
 
 .fx-topbar{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  margin-bottom:28px;
+  margin-bottom:26px;
   gap:16px;
 }
 
-.fx-topbar .fx-user-pill{
+.fx-user-pill{
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:9px;
   background:#fff;
   border:1px solid var(--border);
   border-radius:999px;
-  padding:6px 16px 6px 6px;
+  padding:6px 14px 6px 6px;
   box-shadow:var(--shadow);
   cursor:pointer;
 }
 
 .fx-user-pill .fx-avatar{
-  width:34px; height:34px;
+  width:32px; height:32px;
   border-radius:50%;
   background:linear-gradient(135deg, var(--primary), var(--secondary));
   display:flex; align-items:center; justify-content:center;
-  color:#fff; font-weight:700; font-size:.85rem;
+  color:#fff; font-weight:700; font-size:.82rem;
 }
 
 /* Mobile top brand bar (hidden on desktop) */
@@ -157,11 +233,11 @@ a{ text-decoration:none; }
 .fx-bottom-nav{ display:none; }
 
 /* ---------------------------------------------------------------------- */
-/* Generic content typography (used in home.html greeting)                 */
+/* Generic content typography                                              */
 /* ---------------------------------------------------------------------- */
 
 .fx-main h2.fw-bold{
-  font-weight:800;
+  font-weight:700;
   letter-spacing:-.01em;
   color:var(--text);
 }
@@ -179,17 +255,18 @@ a{ text-decoration:none; }
   border:1px solid var(--border) !important;
   border-radius:var(--radius) !important;
   box-shadow:var(--shadow);
-  transition:transform 250ms ease, box-shadow 250ms ease;
+  transition:transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
   animation:fx-fade-in .4s ease both;
 }
 
 .card:hover{
-  transform:translateY(-4px);
+  transform:translateY(-3px);
   box-shadow:var(--shadow-hover);
+  border-color:rgba(22,87,208,.18) !important;
 }
 
 .card .card-body{
-  padding:1.6rem;
+  padding:1.5rem;
 }
 
 @keyframes fx-fade-in{
@@ -200,7 +277,7 @@ a{ text-decoration:none; }
 /* Section headings above card groups */
 h3{
   font-weight:700;
-  font-size:1.15rem;
+  font-size:1.1rem;
   letter-spacing:-.01em;
   color:var(--text);
 }
@@ -213,7 +290,7 @@ hr.my-5{
 }
 
 /* ---------------------------------------------------------------------- */
-/* Icons — soften bootstrap icons into "chip" style like reference cards   */
+/* Icons — soften bootstrap icons into "chip" style                        */
 /* ---------------------------------------------------------------------- */
 
 .card i.bi{
@@ -223,28 +300,28 @@ hr.my-5{
 }
 
 .card i.display-4, .card i.display-6{
-  width:56px; height:56px;
-  border-radius:16px;
-  background:#F5F4FF;
-  font-size:1.5rem !important;
+  width:52px; height:52px;
+  border-radius:14px;
+  background:var(--primary-tint);
+  font-size:1.4rem !important;
   color:var(--primary) !important;
 }
 
-.card i.display-4.text-success, .card i.display-6.text-success{ background:#EAFBF1; color:var(--success) !important; }
-.card i.display-4.text-danger, .card i.display-6.text-danger{ background:#FDECEC; color:var(--danger) !important; }
-.card i.display-4.text-warning, .card i.display-6.text-warning{ background:#FEF6E7; color:var(--warning) !important; }
-.card i.display-4.text-info, .card i.display-6.text-info{ background:#EAF3FE; color:var(--info) !important; }
-.card i.display-4.text-primary, .card i.display-6.text-primary{ background:#F5F4FF; color:var(--primary) !important; }
+.card i.display-4.text-success, .card i.display-6.text-success{ background:var(--success-tint); color:var(--success) !important; }
+.card i.display-4.text-danger, .card i.display-6.text-danger{ background:var(--danger-tint); color:var(--danger) !important; }
+.card i.display-4.text-warning, .card i.display-6.text-warning{ background:var(--warning-tint); color:var(--warning) !important; }
+.card i.display-4.text-info, .card i.display-6.text-info{ background:var(--info-tint); color:var(--info) !important; }
+.card i.display-4.text-primary, .card i.display-6.text-primary{ background:var(--primary-tint); color:var(--primary) !important; }
 
 /* ---------------------------------------------------------------------- */
 /* Buttons                                                                  */
 /* ---------------------------------------------------------------------- */
 
 .btn{
-  border-radius:12px;
+  border-radius:999px;
   font-weight:600;
-  padding:.55rem 1.2rem;
-  transition:all 200ms ease;
+  padding:.55rem 1.3rem;
+  transition:all 180ms ease;
   border:none;
 }
 
@@ -254,13 +331,13 @@ hr.my-5{
 .btn-primary:hover{
   background:var(--primary-dark);
   transform:translateY(-1px);
-  box-shadow:0 8px 20px rgba(108,99,255,.28);
+  box-shadow:0 10px 22px -8px rgba(22,87,208,.4);
 }
 
 .btn-success{ background:var(--success); }
 .btn-danger{ background:var(--danger); }
 .btn-warning{ background:var(--warning); color:#fff; }
-.btn-info{ background:var(--info); }
+.btn-info{ background:var(--info); color:#fff; }
 
 .btn-outline-primary{
   border:1.5px solid var(--primary);
@@ -284,7 +361,7 @@ hr.my-5{
 
 .progress{
   border-radius:999px;
-  background:#F1F0FB;
+  background:var(--bg-soft);
   overflow:hidden;
 }
 
@@ -294,9 +371,9 @@ hr.my-5{
   background:linear-gradient(90deg, var(--primary), var(--secondary));
 }
 
-.progress-bar.bg-success{ background:linear-gradient(90deg, #22C55E, #4ADE80) !important; }
-.progress-bar.bg-danger{ background:linear-gradient(90deg, #EF4444, #F87171) !important; }
-.progress-bar.bg-warning{ background:linear-gradient(90deg, #F59E0B, #FBBF24) !important; }
+.progress-bar.bg-success{ background:linear-gradient(90deg, #16A34A, #4ADE80) !important; }
+.progress-bar.bg-danger{ background:linear-gradient(90deg, #E1432C, #F87171) !important; }
+.progress-bar.bg-warning{ background:linear-gradient(90deg, #FF6A24, #FF8F52) !important; }
 
 /* ---------------------------------------------------------------------- */
 /* Badges                                                                   */
@@ -321,10 +398,10 @@ hr.my-5{
   padding:1rem 1.2rem;
 }
 
-.alert-success{ background:#EAFBF1; color:#15803D; }
-.alert-danger{ background:#FDECEC; color:#B91C1C; }
-.alert-warning{ background:#FEF6E7; color:#B45309; }
-.alert-info{ background:#EEF2FF; color:#4338CA; }
+.alert-success{ background:var(--success-tint); color:#0F6B32; }
+.alert-danger{ background:var(--danger-tint); color:#A32E1C; }
+.alert-warning{ background:var(--warning-tint); color:#B4460F; }
+.alert-info{ background:var(--info-tint); color:#0F3E9E; }
 
 /* ---------------------------------------------------------------------- */
 /* Lists / recent expenses                                                 */
@@ -333,11 +410,11 @@ hr.my-5{
 .list-group-item{
   border-color:var(--border) !important;
   background:transparent;
-  transition:background 200ms ease;
+  transition:background 180ms ease;
 }
 
 .list-group-item:hover{
-  background:#FBFAFF;
+  background:var(--bg-soft);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -358,8 +435,13 @@ hr.my-5{
 }
 
 .dropdown-item:hover{
-  background:#F5F4FF;
+  background:var(--primary-tint);
   color:var(--primary);
+}
+
+.dropdown-item.text-danger:hover{
+  background:var(--danger-tint);
+  color:var(--danger) !important;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -372,7 +454,8 @@ hr.my-5{
   }
   .fx-main{
     margin-left:0;
-    padding:20px 20px 90px;
+    width:100%;
+    padding:18px 18px 88px;
   }
   .fx-mobile-topbar{
     display:flex;
@@ -387,9 +470,10 @@ hr.my-5{
   }
   .fx-mobile-topbar .fx-logo{
     display:flex; align-items:center; gap:8px;
-    font-weight:800; color:var(--text); font-size:1.15rem;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; color:var(--text); font-size:1.1rem;
   }
-  .fx-mobile-topbar .fx-logo i{ color:var(--primary); }
+  .fx-mobile-topbar .fx-logo i{ color:var(--secondary); }
 
   .fx-bottom-nav{
     display:flex;
@@ -401,13 +485,13 @@ hr.my-5{
     border-top:1px solid var(--border);
     padding:8px 4px calc(8px + env(safe-area-inset-bottom));
     z-index:1030;
-    box-shadow:0 -4px 20px rgba(17,24,39,.06);
+    box-shadow:0 -6px 20px rgba(15,36,64,.06);
   }
   .fx-bottom-nav a{
     display:flex; flex-direction:column; align-items:center; gap:2px;
     color:var(--text-secondary);
-    font-size:.65rem;
-    padding:4px 8px;
+    font-size:.64rem;
+    padding:4px 10px;
     border-radius:10px;
   }
   .fx-bottom-nav a i{ font-size:1.15rem; }
@@ -415,10 +499,117 @@ hr.my-5{
 }
 
 @media (min-width: 992px) and (max-width: 1199.98px){
-  .fx-main{ padding:28px 28px 56px; }
+  .fx-main{ padding:26px 26px 56px; }
 }
 
 @media (max-width: 575.98px){
-  .card .card-body{ padding:1.25rem; }
-  .fx-main h2.fw-bold{ font-size:1.4rem; }
+  .card .card-body{ padding:1.15rem; }
+  .fx-main h2.fw-bold{ font-size:1.35rem; }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Dashboard filter form (month/year selects)                              */
+/* ---------------------------------------------------------------------- */
+
+.fx-filter-form .form-select{
+  border-radius:12px;
+  border-color:var(--border);
+}
+
+@media (max-width: 575.98px){
+  .fx-filter-form .form-select{
+    width:100%;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Summary cards (2-up on mobile)                                          */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 575.98px){
+  .card i.display-6{
+    width:44px; height:44px;
+    font-size:1.2rem !important;
+  }
+  .card .card-body{ padding:1rem; }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Financial summary stat cards — left icon, left-aligned label + value    */
+/* ---------------------------------------------------------------------- */
+
+.fx-stat-card{
+  position:relative;
+  overflow:hidden;
+}
+
+.fx-stat-card::before{
+  content:"";
+  position:absolute;
+  left:0; top:0; bottom:0;
+  width:4px;
+}
+
+.fx-stat-card.fx-stat-success::before{ background:var(--success); }
+.fx-stat-card.fx-stat-primary::before{ background:var(--primary); }
+.fx-stat-card.fx-stat-info::before{ background:var(--info); }
+.fx-stat-card.fx-stat-warning::before{ background:var(--warning); }
+.fx-stat-card.fx-stat-danger::before{ background:var(--danger); }
+
+.fx-stat-text{
+  flex:1 1 auto;
+  min-width:0;
+}
+
+.fx-amount{
+  font-size:clamp(1.05rem, 2.6vw, 1.4rem);
+  line-height:1.2;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:break-word;
+}
+
+@media (max-width: 575.98px){
+  .fx-amount{
+    font-size:clamp(1.1rem, 5.5vw, 1.35rem);
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Expense list — mobile card view + table polish                          */
+/* ---------------------------------------------------------------------- */
+
+.table thead.table-light th{
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  color:var(--text-secondary);
+  font-weight:600;
+  border-bottom-width:1px;
+}
+
+.table td, .table th{
+  vertical-align:middle;
+  border-color:var(--border);
+}
+
+.fx-expense-card{
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+}
+
+.fx-category-badge{
+  background:var(--primary-tint);
+  color:var(--primary);
+  font-weight:600;
+}
+
+.fx-btn-add{
+  width:100%;
+}
+
+@media (min-width: 576px){
+  .fx-btn-add{
+    width:auto;
+  }
 }

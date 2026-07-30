@@ -6,6 +6,10 @@ from flask import (
     url_for
 )
 
+from flask import session
+from datetime import datetime
+from app.services.monthly_finance_service import MonthlyFinanceService
+
 from flask_login import (
     current_user,
     login_required
@@ -33,8 +37,22 @@ expense_bp = Blueprint(
 @login_required
 def list_expenses():
 
-    finance = ExpenseService.get_current_month_finance(
-        current_user.id
+    today = datetime.now()
+
+    selected_year = session.get(
+        "selected_year",
+        today.year
+    )
+
+    selected_month = session.get(
+        "selected_month",
+        today.month
+    )
+
+    finance = MonthlyFinanceService.get_month(
+        current_user.id,
+        selected_year,
+        selected_month
     )
 
     if not finance:
@@ -110,6 +128,7 @@ def list_expenses():
 
     )
 
+
     return render_template(
 
         "expense/list.html",
@@ -132,8 +151,22 @@ def list_expenses():
 @login_required
 def add_expense():
 
-    finance = ExpenseService.get_current_month_finance(
-        current_user.id
+    today = datetime.now()
+
+    selected_year = session.get(
+        "selected_year",
+        today.year
+    )
+
+    selected_month = session.get(
+        "selected_month",
+        today.month
+    )
+
+    finance = MonthlyFinanceService.get_month(
+        current_user.id,
+        selected_year,
+        selected_month
     )
 
     if not finance:
@@ -206,11 +239,34 @@ def edit_expense(expense_id):
             url_for("expense.list_expenses")
         )
 
+    # -----------------------------------
+    # Check if month is locked
+    # -----------------------------------
+
+    finance = MonthlyFinanceService.get_month(
+        current_user.id,
+        expense.expense_date.year,
+        expense.expense_date.month
+    )
+
+    if finance and finance.budget_locked:
+
+        flash(
+            "This month has already been closed.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("expense.list_expenses")
+        )
+
     form = ExpenseForm(obj=expense)
 
     categories = Category.query.filter_by(
         user_id=current_user.id
-    ).order_by(Category.name).all()
+    ).order_by(
+        Category.name
+    ).all()
 
     form.category.choices = [
         (category.id, category.name)
@@ -218,6 +274,7 @@ def edit_expense(expense_id):
     ]
 
     if expense.payment_method:
+
         form.payment_method.data = (
             expense.payment_method.name
         )
@@ -269,6 +326,27 @@ def delete_expense(expense_id):
             url_for("expense.list_expenses")
         )
 
+    # -----------------------------------
+    # Check if month is locked
+    # -----------------------------------
+
+    finance = MonthlyFinanceService.get_month(
+        current_user.id,
+        expense.expense_date.year,
+        expense.expense_date.month
+    )
+
+    if finance and finance.budget_locked:
+
+        flash(
+            "This month has already been closed.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("expense.list_expenses")
+        )
+
     ExpenseService.delete_expense(
         expense
     )
@@ -278,4 +356,6 @@ def delete_expense(expense_id):
         "success"
     )
 
-    return redirect(url_for("expense.list_expenses"))
+    return redirect(
+        url_for("expense.list_expenses")
+    )
