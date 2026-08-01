@@ -116,4 +116,14 @@ Dashboard | Fynix
 
 {% include "dashboard/_daily_statistics.html" %}
 
+<a
+    href="{{ url_for('expense.add_expense') }}"
+    class="fx-fab"
+    title="Add Expense"
+    aria-label="Add Expense">
+
+    <i class="bi bi-plus-lg"></i>
+
+</a>
+
 {% endblock %}

@@ -488,6 +488,8 @@ class Category(BaseModel):
         default=False
     )
 
+    
+
     user = db.relationship(
         "User",
         back_populates="categories"

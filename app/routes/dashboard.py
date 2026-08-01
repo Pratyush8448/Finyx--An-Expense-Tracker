@@ -82,6 +82,12 @@ def home():
         selected_year
     )
 
+    daily_stats = DashboardService.get_daily_statistics(
+        current_user.id,
+        selected_month,
+        selected_year
+    )
+
     return render_template(
         "dashboard/home.html",
         finance=finance,
@@ -89,6 +95,7 @@ def home():
         category_statistics=category_statistics,
         recent_expenses=recent_expenses,
         budget_alerts=budget_alerts,
+        daily_stats=daily_stats,
         selected_month=selected_month,
         selected_year=selected_year
     )

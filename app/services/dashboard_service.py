@@ -318,3 +318,193 @@ class DashboardService:
                 })
 
         return alerts
+
+    from sqlalchemy import func
+    import calendar
+
+
+    @staticmethod
+    def get_daily_statistics(
+        user_id,
+        month,
+        year
+    ):
+
+        finance = MonthlyFinance.query.filter_by(
+            user_id=user_id,
+            year=year,
+            month=month
+        ).first()
+
+        if not finance:
+            return None
+
+        expenses = Expense.query.filter(
+            Expense.user_id == user_id,
+            db.extract("year", Expense.expense_date) == year,
+            db.extract("month", Expense.expense_date) == month
+        ).all()
+
+        # Categories included for Daily Statistics
+        included_categories = {
+
+            "Food",
+
+            "Fuel",
+
+            "Other"
+
+        }
+
+        expenses = [
+
+            expense
+
+            for expense in expenses
+
+            if expense.category.name in included_categories
+
+        ]
+
+        if not expenses:
+
+            return {
+
+                "today_spent": 0,
+
+                "daily_average": 0,
+
+                "highest_category": "-",
+
+                "highest_expense": 0,
+
+                "utilisation": 0,
+
+                "projected_spending": 0
+
+            }
+
+        today = datetime.now().date()
+
+        today_spent = sum(
+
+            expense.amount
+
+            for expense in expenses
+
+            if expense.expense_date == today
+
+        )
+
+        total_spent = sum(
+
+            expense.amount
+
+            for expense in expenses
+
+        )
+
+        if year == today.year and month == today.month:
+
+            elapsed_days = max(today.day, 1)
+
+        else:
+
+            elapsed_days = calendar.monthrange(
+                year,
+                month
+            )[1]
+
+        daily_average = round(
+            total_spent / elapsed_days,
+            2
+        )
+
+        highest_expense = max(
+
+            expense.amount
+
+            for expense in expenses
+
+        )
+
+        category_totals = {}
+
+        for expense in expenses:
+
+            name = expense.category.name
+
+            category_totals[name] = (
+
+                category_totals.get(name, 0)
+
+                + expense.amount
+
+            )
+
+        highest_category = max(
+
+            category_totals,
+
+            key=category_totals.get
+
+        )
+
+        budgets = MonthlyBudget.query.filter_by(
+
+            user_id=user_id,
+
+            year=year,
+
+            month=month
+
+        ).all()
+
+        total_budget = sum(
+
+            budget.allocated_amount
+
+            for budget in budgets
+
+        )
+
+        utilisation = 0
+
+        if total_budget > 0:
+
+            utilisation = round(
+
+                (total_spent / total_budget) * 100,
+
+                2
+
+            )
+
+        total_days = calendar.monthrange(
+            year,
+            month
+        )[1]
+
+        projected_spending = round(
+
+            daily_average * total_days,
+
+            2
+
+        )
+
+        return {
+
+            "today_spent": today_spent,
+
+            "daily_average": daily_average,
+
+            "highest_category": highest_category,
+
+            "highest_expense": highest_expense,
+
+            "utilisation": utilisation,
+
+            "projected_spending": projected_spending
+
+        }
