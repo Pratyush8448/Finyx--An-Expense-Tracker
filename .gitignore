@@ -105,3 +105,5 @@ dist/
 
 *.tmp
 *.bak
+
+core workflow.txt

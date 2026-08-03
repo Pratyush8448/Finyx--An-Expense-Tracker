@@ -170,6 +170,13 @@ class User(UserMixin, BaseModel):
         cascade="all, delete-orphan"
     )
 
+    income = db.relationship(
+        "Income",
+        back_populates="user",
+        lazy=True,
+        cascade="all, delete-orphan"
+    )
+
     notifications = db.relationship(
         "Notification",
         back_populates="user",
@@ -411,11 +418,55 @@ class MonthlyFinance(BaseModel):
 
 
 
+class Income(BaseModel):
+    __tablename__ = "income"
 
-class MonthlyClosure(db.Model):
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False,
+        index=True
+    )
+
+    category_id = db.Column(
+        db.Integer,
+        db.ForeignKey("categories.id"),
+        nullable=True
+    )
+
+    amount = db.Column(
+        db.Numeric(10, 2),
+        nullable=False
+    )
+
+    date = db.Column(
+        db.Date,
+        nullable=False,
+        index=True
+    )
+
+    source = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    notes = db.Column(
+        db.Text
+    )
+
+    user = db.relationship(
+        "User",
+        back_populates="income"
+    )
+
+    category = db.relationship(
+        "Category",
+        back_populates="income"
+    )
+
+
+class MonthlyClosure(BaseModel):
     __tablename__ = "monthly_closures"
-
-    id = db.Column(db.Integer, primary_key=True)
 
     user_id = db.Column(
         db.Integer,
@@ -488,6 +539,11 @@ class Category(BaseModel):
         default=False
     )
 
+    is_daily_tracking = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
     
 
     user = db.relationship(
@@ -503,6 +559,12 @@ class Category(BaseModel):
 
     expenses = db.relationship(
         "Expense",
+        back_populates="category",
+        cascade="all, delete-orphan"
+    )
+
+    income = db.relationship(
+        "Income",
         back_populates="category",
         cascade="all, delete-orphan"
     )

@@ -1,6 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
 import calendar
+from sqlalchemy import func
+
 from app.extensions import db
 from app.models import (
     Category,
@@ -508,3 +510,84 @@ class DashboardService:
             "projected_spending": projected_spending
 
         }
+
+
+    @staticmethod
+    def get_daily_expense_history(
+        user_id,
+        month,
+        year
+    ):
+        """
+        Returns total spending for each day of the selected month.
+        """
+
+        total_days = calendar.monthrange(
+            year,
+            month
+        )[1]
+
+        history = []
+
+        for day in range(1, total_days + 1):
+
+            day_total = Expense.query.with_entities(
+
+                func.coalesce(
+                    func.sum(Expense.amount),
+                    0
+                )
+
+            ).filter(
+
+                Expense.user_id == user_id,
+
+                db.extract(
+                    "year",
+                    Expense.expense_date
+                ) == year,
+
+                db.extract(
+                    "month",
+                    Expense.expense_date
+                ) == month,
+
+                db.extract(
+                    "day",
+                    Expense.expense_date
+                ) == day
+
+            ).scalar()
+
+            transaction_count = Expense.query.filter(
+
+                Expense.user_id == user_id,
+
+                db.extract(
+                    "year",
+                    Expense.expense_date
+                ) == year,
+
+                db.extract(
+                    "month",
+                    Expense.expense_date
+                ) == month,
+
+                db.extract(
+                    "day",
+                    Expense.expense_date
+                ) == day
+
+            ).count()
+
+            history.append({
+
+                "day": day,
+
+                "spent": day_total,
+
+                "transactions": transaction_count
+
+            })
+
+        return history

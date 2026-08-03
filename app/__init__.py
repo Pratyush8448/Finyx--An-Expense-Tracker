@@ -83,6 +83,9 @@ def create_app(config_name=None):
     from app.routes.recurring_expense import recurring_expense_bp
     from app.routes.deposit import deposit_bp
     from app.routes.home import home_bp
+    from app.routes.income import income_bp
+    from app.routes.report import report_bp
+
 
     app.register_blueprint(home_bp)
     app.register_blueprint(auth_bp)
@@ -93,6 +96,11 @@ def create_app(config_name=None):
     )
 
     app.register_blueprint(
+        income_bp,
+        url_prefix="/income"
+    )
+
+    app.register_blueprint(
         monthly_finance_bp,
         url_prefix="/monthly-finance"
     )
@@ -100,6 +108,11 @@ def create_app(config_name=None):
     app.register_blueprint(
     category_bp,
     url_prefix="/categories"
+    )
+
+    app.register_blueprint(
+        report_bp,
+        url_prefix="/reports"
     )
 
     app.register_blueprint(

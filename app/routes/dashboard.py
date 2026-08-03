@@ -88,6 +88,12 @@ def home():
         selected_year
     )
 
+    daily_history = DashboardService.get_daily_expense_history(
+        current_user.id,
+        selected_month,
+        selected_year
+    )
+
     return render_template(
         "dashboard/home.html",
         finance=finance,
@@ -97,5 +103,6 @@ def home():
         budget_alerts=budget_alerts,
         daily_stats=daily_stats,
         selected_month=selected_month,
-        selected_year=selected_year
+        selected_year=selected_year,
+        daily_history=daily_history
     )

@@ -1,311 +1,261 @@
-<div class="row g-4 mb-5">
+<h3 class="mb-3">
+
+    Quick Actions
+
+</h3>
+
+<div class="row g-3 g-md-4 mb-5">
 
     <!-- Profile -->
 
-    <div class="col-lg-4 col-md-6">
+    <div class="col-6 col-md-3">
 
-        <div class="card shadow-sm h-100">
+        <a
+            href="{{ url_for('profile.view_profile') }}"
+            class="fx-action-tile">
 
-            <div class="card-body text-center">
+            <span class="fx-action-icon primary">
+                <i class="bi bi-person-circle"></i>
+            </span>
 
-                <i class="bi bi-person-circle display-4 text-primary"></i>
+            <span class="fx-action-label">
 
-                <h5 class="mt-3 fw-bold">
+                My Profile
 
-                    My Profile
+            </span>
 
-                </h5>
+            <span class="fx-action-sub">
 
-                <p class="text-muted mb-3">
+                View & update
 
-                    View and update your profile.
+            </span>
 
-                </p>
-
-                <a
-                    href="{{ url_for('profile.view_profile') }}"
-                    class="btn btn-primary">
-
-                    View Profile
-
-                </a>
-
-            </div>
-
-        </div>
+        </a>
 
     </div>
 
     <!-- Monthly Finance -->
 
-    <div class="col-lg-4 col-md-6">
+    <div class="col-6 col-md-3">
 
-        <div class="card shadow-sm h-100">
+        {% if finance %}
 
-            <div class="card-body text-center">
+            <a
+                href="{{ url_for('monthly_finance.view') }}"
+                class="fx-action-tile">
 
-                <i class="bi bi-cash-coin display-4 text-success"></i>
+                <span class="fx-action-icon success">
+                    <i class="bi bi-cash-coin"></i>
+                </span>
 
-                <h5 class="mt-3 fw-bold">
+                <span class="fx-action-label">
 
                     Monthly Finance
 
-                </h5>
+                </span>
 
-                {% if finance %}
+                <span class="fx-action-sub is-done">
 
-                    <p class="text-success mb-3">
+                    Configured
 
-                        Configured
+                </span>
 
-                    </p>
+            </a>
 
-                    <a
-                        href="{{ url_for('monthly_finance.view') }}"
-                        class="btn btn-success">
+        {% else %}
 
-                        View
+            <a
+                href="{{ url_for('monthly_finance.setup') }}"
+                class="fx-action-tile">
 
-                    </a>
+                <span class="fx-action-icon success">
+                    <i class="bi bi-cash-coin"></i>
+                </span>
 
-                {% else %}
+                <span class="fx-action-label">
 
-                    <p class="text-muted mb-3">
+                    Monthly Finance
 
-                        Setup this month's finance.
+                </span>
 
-                    </p>
+                <span class="fx-action-sub">
 
-                    <a
-                        href="{{ url_for('monthly_finance.setup') }}"
-                        class="btn btn-success">
+                    Set up now
 
-                        Setup
+                </span>
 
-                    </a>
+            </a>
 
-                {% endif %}
-
-            </div>
-
-        </div>
+        {% endif %}
 
     </div>
 
     <!-- Categories -->
 
-    <div class="col-lg-4 col-md-6">
+    <div class="col-6 col-md-3">
 
-        <div class="card shadow-sm h-100">
+        <a
+            href="{{ url_for('category.list_categories') }}"
+            class="fx-action-tile">
 
-            <div class="card-body text-center">
+            <span class="fx-action-icon warning">
+                <i class="bi bi-tags"></i>
+            </span>
 
-                <i class="bi bi-tags display-4 text-warning"></i>
+            <span class="fx-action-label">
 
-                <h5 class="mt-3 fw-bold">
+                Categories
 
-                    Categories
+            </span>
 
-                </h5>
+            <span class="fx-action-sub">
 
-                <p class="text-muted mb-3">
+                Manage
 
-                    Manage your categories.
+            </span>
 
-                </p>
-
-                <a
-                    href="{{ url_for('category.list_categories') }}"
-                    class="btn btn-warning">
-
-                    Categories
-
-                </a>
-
-            </div>
-
-        </div>
+        </a>
 
     </div>
 
     <!-- Monthly Budget -->
 
-    <div class="col-lg-4 col-md-6">
+    <div class="col-6 col-md-3">
 
-        <div class="card shadow-sm h-100">
+        <a
+            href="{{ url_for('monthly_budget.list_budgets') }}"
+            class="fx-action-tile">
 
-            <div class="card-body text-center">
+            <span class="fx-action-icon lavender">
+                <i class="bi bi-piggy-bank"></i>
+            </span>
 
-                <i class="bi bi-piggy-bank display-4 text-info"></i>
+            <span class="fx-action-label">
 
-                <h5 class="mt-3 fw-bold">
+                Monthly Budget
 
-                    Monthly Budget
+            </span>
 
-                </h5>
+            <span class="fx-action-sub">
 
-                <p class="text-muted mb-3">
+                Allocate
 
-                    Allocate monthly budgets.
+            </span>
 
-                </p>
-
-                <a
-                    href="{{ url_for('monthly_budget.list_budgets') }}"
-                    class="btn btn-info text-white">
-
-                    Budget
-
-                </a>
-
-            </div>
-
-        </div>
+        </a>
 
     </div>
 
     <!-- Expenses -->
 
-    <div class="col-lg-4 col-md-6">
+    <div class="col-6 col-md-3">
 
-        <div class="card shadow-sm h-100">
+        <a
+            href="{{ url_for('expense.list_expenses') }}"
+            class="fx-action-tile">
 
-            <div class="card-body text-center">
+            <span class="fx-action-icon danger">
+                <i class="bi bi-wallet2"></i>
+            </span>
 
-                <i class="bi bi-wallet2 display-4 text-danger"></i>
+            <span class="fx-action-label">
 
-                <h5 class="mt-3 fw-bold">
+                Expenses
 
-                    Expenses
+            </span>
 
-                </h5>
+            <span class="fx-action-sub">
 
-                <p class="text-muted mb-3">
+                Manage
 
-                    Manage your expenses.
+            </span>
 
-                </p>
-
-                <a
-                    href="{{ url_for('expense.list_expenses') }}"
-                    class="btn btn-danger">
-
-                    Expenses
-
-                </a>
-
-            </div>
-
-        </div>
+        </a>
 
     </div>
 
     <!-- Recurring Expenses -->
 
-<div class="col-lg-4 col-md-6">
+    <div class="col-6 col-md-3">
 
-    <div class="card shadow-sm h-100">
+        <a
+            href="{{ url_for('recurring_expense.list_recurring_expenses') }}"
+            class="fx-action-tile">
 
-        <div class="card-body text-center">
+            <span class="fx-action-icon primary">
+                <i class="bi bi-arrow-repeat"></i>
+            </span>
 
-            <i class="bi bi-arrow-repeat display-4 text-primary"></i>
+            <span class="fx-action-label">
 
-            <h5 class="mt-3 fw-bold">
+                Recurring
 
-                Recurring Expenses
+            </span>
 
-            </h5>
-
-            <p class="text-muted mb-3">
-
-                Manage your recurring monthly expenses.
-
-            </p>
-
-            <a
-                href="{{ url_for('recurring_expense.list_recurring_expenses') }}"
-                class="btn btn-primary">
+            <span class="fx-action-sub">
 
                 Manage
 
-            </a>
+            </span>
 
-        </div>
+        </a>
 
     </div>
 
-</div>
+    <!-- Savings -->
 
-<!-- Savings -->
+    <div class="col-6 col-md-3">
 
-<div class="col-lg-4 col-md-6">
+        <a
+            href="{{ url_for('savings.list_savings') }}"
+            class="fx-action-tile">
 
-    <div class="card shadow-sm h-100">
+            <span class="fx-action-icon success">
+                <i class="bi bi-piggy-bank-fill"></i>
+            </span>
 
-        <div class="card-body text-center">
-
-            <i class="bi bi-piggy-bank-fill display-4 text-success"></i>
-
-            <h5 class="mt-3">
+            <span class="fx-action-label">
 
                 Savings
 
-            </h5>
+            </span>
 
-            <p class="text-muted mb-3">
-
-                Track and manage your savings and assets.
-
-            </p>
-
-            <a
-                href="{{ url_for('savings.list_savings') }}"
-                class="btn btn-success">
+            <span class="fx-action-sub">
 
                 Manage
 
-            </a>
+            </span>
 
-        </div>
+        </a>
 
     </div>
 
-</div>
+    <!-- Deposits -->
 
-<!-- Deposits -->
+    <div class="col-6 col-md-3">
 
-<div class="col-lg-4 col-md-6">
+        <a
+            href="{{ url_for('deposit.list_deposits') }}"
+            class="fx-action-tile">
 
-    <div class="card shadow-sm h-100">
+            <span class="fx-action-icon lavender">
+                <i class="bi bi-bank"></i>
+            </span>
 
-        <div class="card-body text-center">
-
-            <i class="bi bi-bank display-4 text-primary"></i>
-
-            <h5 class="mt-3">
+            <span class="fx-action-label">
 
                 Deposits
 
-            </h5>
+            </span>
 
-            <p class="text-muted mb-3">
-
-                Manage your Fixed Deposits and Recurring Deposits.
-
-            </p>
-
-            <a
-                href="{{ url_for('deposit.list_deposits') }}"
-                class="btn btn-primary">
+            <span class="fx-action-sub">
 
                 Manage
 
-            </a>
+            </span>
 
-        </div>
+        </a>
 
     </div>
-
-</div>
 
 </div>

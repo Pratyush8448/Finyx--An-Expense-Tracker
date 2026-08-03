@@ -1,0 +1,493 @@
+Fynix v2.0 Development Roadmap
+Prompt 1 – Income Management System
+Objective
+
+Implement a complete Income Management module that allows users to record income transactions. Initially, all income will be stored under the predefined "Others" category. This feature should integrate seamlessly with the existing dashboard, reports, budgets, and analytics without breaking any existing expense functionality.
+
+Functional Requirements
+1. Add Income Page
+
+Create a new page called Add Income.
+
+The form should contain:
+
+Amount (Required)
+Date (Required)
+Source (Required)
+Notes (Optional)
+
+Income should automatically be assigned to the Others category.
+
+The user should not be able to change the category for now.
+
+2. Database
+
+Create a separate Income model.
+
+Fields:
+
+id
+user_id
+amount
+date
+source
+notes
+created_at
+updated_at
+
+Use SQLAlchemy relationships with User.
+
+3. Dashboard Changes
+
+Update dashboard cards.
+
+Display:
+
+Total Income
+Total Expense
+Net Savings
+
+Formula
+
+Net Savings
+
+=
+Income
+-
+Expense
+
+Charts should also include income.
+
+4. Reports
+
+Income should appear in
+
+Monthly Reports
+Date Range Reports
+5. Validation
+Amount > 0
+Date cannot be empty
+Source cannot be empty
+6. Future Compatibility
+
+Design this module so that adding multiple income categories later (Salary, Freelancing, Cashback, etc.) requires minimal changes.
+
+Acceptance Criteria
+Income can be added successfully.
+Dashboard updates automatically.
+Reports include income.
+Database stores income separately.
+Existing expense functionality remains unaffected.
+Prompt 2 – Professional PDF Report Generator
+Objective
+
+Develop a professional PDF reporting system that generates financial summaries for both monthly periods and custom date ranges.
+
+The report should resemble a bank statement or accounting report.
+
+Functional Requirements
+
+User can generate reports using:
+
+Current Month
+Previous Month
+Custom Date Range
+Report Sections
+Cover Page
+Fynix
+
+Financial Summary Report
+
+Report Period
+
+Generated On
+Executive Summary
+
+Include
+
+Total Income
+
+Total Expense
+
+Net Savings
+
+Transactions
+
+Average Daily Spending
+
+Financial Health Score
+Budget Analysis
+
+For every category
+
+Budget
+
+Spent
+
+Remaining
+
+Status
+
+Status
+
+Under Budget
+Near Limit
+Overspent
+Income Summary
+
+Table
+
+Date
+
+Source
+
+Amount
+Expense Summary
+
+Table
+
+Date
+
+Category
+
+Description
+
+Amount
+Spending Analysis
+
+Include
+
+Highest Spending Day
+Highest Spending Category
+Largest Expense
+Smallest Expense
+Average Expense
+Total Budget Used
+Charts
+
+Generate
+
+Pie Chart
+Bar Chart
+Daily Expense Line Graph
+AI Summary Placeholder
+
+Reserve one page for future AI analysis.
+
+Currently display
+
+AI Analysis will be available in the next update.
+Export
+
+Automatically download
+
+Fynix_Report_August_2026.pdf
+Acceptance Criteria
+
+Professional-looking PDF.
+
+Works for any date range.
+
+No data inconsistencies.
+
+Prompt 3 – Savings Goal Management
+Objective
+
+Implement a comprehensive Savings Goal system that enables users to define financial objectives and monitor progress toward achieving them.
+
+Features
+
+User can create
+
+Goal Name
+
+Target Amount
+
+Current Saved
+
+Deadline
+
+Priority
+
+Description
+Dashboard
+
+Show
+
+Progress Bar
+
+Percentage
+
+Remaining Amount
+
+Monthly Required Saving
+
+Estimated Completion Date
+Calculations
+Progress %
+
+=
+(Current Saved
+/
+Target Amount)
+
+×100
+
+Monthly Saving Required
+
+(Target
+
+-
+Current)
+
+/ Remaining Months
+Goal Status
+Active
+Completed
+Missed
+Future Compatibility
+
+Allow linking RD and FD investments to goals.
+
+Acceptance Criteria
+
+Unlimited goals.
+
+Automatic progress updates.
+
+Dashboard integration.
+
+Prompt 4 – Financial Health Score Engine
+Objective
+
+Design an algorithm that evaluates a user's financial behavior and generates an overall Financial Health Score ranging from 0 to 100.
+
+Factors
+Savings Rate
+
+Weight
+
+30%
+
+Budget Adherence
+
+Weight
+
+25%
+
+Overspending Frequency
+
+Weight
+
+15%
+
+Income Stability
+
+Weight
+
+10%
+
+Goal Progress
+
+Weight
+
+10%
+
+Emergency Savings
+
+Weight
+
+10%
+
+Total
+
+100%
+
+Dashboard
+
+Display
+
+Financial Health
+
+87 / 100
+
+Status
+
+Good
+Explanation
+
+User should understand
+
+Why score increased
+
+Why score decreased
+
+Suggestions for improvement
+
+Report Integration
+
+Include score inside reports.
+
+Acceptance Criteria
+
+Real-time calculation.
+
+Easy to extend.
+
+Transparent scoring system.
+
+Prompt 5 – Smart Savings (RD & FD Automation)
+Objective
+
+Develop an automated savings management system capable of tracking Fixed Deposits (FD) and Recurring Deposits (RD), calculating accrued interest, maturity values, and automatically updating balances over time.
+
+RD
+
+User enters
+
+Monthly Deposit
+
+Interest Rate
+
+Tenure
+
+Deposit Day
+
+Start Date
+
+Automatically
+
+Add monthly installment
+Calculate maturity
+Update invested amount
+Calculate earned interest
+Remaining installments
+FD
+
+User enters
+
+Principal
+
+Interest Rate
+
+Tenure
+
+Compounding Frequency
+
+Start Date
+
+Automatically
+
+Calculate
+
+Current Value
+Interest Earned
+Days Remaining
+Maturity Amount
+Dashboard
+
+Display
+
+Total Savings
+
+Cash Savings
+
+FD Savings
+
+RD Savings
+
+Interest Earned
+Graph
+
+Investment growth over time.
+
+Future Expansion
+
+Support
+
+SIP
+PPF
+NPS
+
+without redesigning database.
+
+Acceptance Criteria
+
+Automatic daily calculations.
+
+No manual updates.
+
+Accurate maturity values.
+
+Prompt 6 – AI Financial Advisor
+Objective
+
+Integrate an AI-powered financial advisor that analyzes a user's financial data and generates personalized insights, recommendations, forecasts, and behavioral analysis.
+
+AI Features
+Spending Analysis
+
+Example
+
+Food spending increased by 16%.
+
+Shopping decreased by 9%.
+Budget Recommendations
+Reduce shopping by ₹1,500
+
+to stay within budget.
+Savings Advice
+Increase monthly savings by ₹2,000
+
+to achieve your goal
+
+3 months earlier.
+Spending Pattern Detection
+
+Detect
+
+Weekend overspending
+Seasonal expenses
+Frequent categories
+Unusual transactions
+Financial Forecast
+
+Predict
+
+Next month's
+
+Income
+Expenses
+Savings
+
+using historical trends.
+
+Monthly AI Summary
+
+Generate
+
+Strengths
+
+Weaknesses
+
+Opportunities
+
+Recommendations
+Dashboard
+
+Create a dedicated
+
+AI Insights
+
+section.
+
+Future Compatibility
+
+Architecture should support integration with:
+
+OpenAI GPT
+Local LLMs (Ollama, Llama)
+Gemini
+Claude
+
+using an abstraction layer so providers can be swapped without rewriting the application.

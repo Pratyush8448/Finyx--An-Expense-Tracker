@@ -64,6 +64,11 @@
                     <i class="bi bi-grid-1x2"></i>
                     Dashboard
                 </a>
+                
+                <a href="{{ url_for('income.add_income') }}">
+                    <i class="bi bi-cash-stack"></i>
+                    Income
+                </a>
 
                 <a href="{{ url_for('expense.list_expenses') }}">
                     <i class="bi bi-arrow-left-right"></i>
@@ -85,6 +90,11 @@
                     Budgets
                 </a>
 
+                <a href="{{ url_for('report.dashboard') }}">
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    Reports
+                </a>
+
                 {% if finance %}
 
                     <a href="{{ url_for('monthly_finance.view') }}">
@@ -98,8 +108,9 @@
                         <i class="bi bi-cash-coin"></i>
                         Monthly Finance
                     </a>
-
                 {% endif %}
+                
+
 
             </nav>
 
@@ -284,6 +295,7 @@
 
         <!-- Mobile bottom nav -->
 
+        <!-- Mobile bottom nav -->
         <nav class="fx-bottom-nav d-lg-none">
 
             <a href="{{ url_for('dashboard.home') }}">
@@ -301,9 +313,9 @@
                 Budgets
             </a>
 
-            <a href="{{ url_for('category.list_categories') }}">
-                <i class="bi bi-tags"></i>
-                Categories
+            <a href="{{ url_for('report.dashboard') }}">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+                Reports
             </a>
 
             <a href="{{ url_for('profile.view_profile') }}">

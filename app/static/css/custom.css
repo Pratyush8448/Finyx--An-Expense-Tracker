@@ -17,6 +17,10 @@
   --secondary-dark:#E85A16;
   --secondary-tint:#FFEEE5;
 
+  --lavender:#8B7FE8;        /* soft lavender — tertiary accent         */
+  --lavender-dark:#6E62D6;
+  --lavender-tint:#F1EFFC;
+
   --navy:#0B1E42;            /* deep blue anchor for bars/nav on dark   */
 
   --success:#16A34A;
@@ -313,6 +317,7 @@ hr.my-5{
 .card i.display-4.text-warning, .card i.display-6.text-warning{ background:var(--warning-tint); color:var(--warning) !important; }
 .card i.display-4.text-info, .card i.display-6.text-info{ background:var(--info-tint); color:var(--info) !important; }
 .card i.display-4.text-primary, .card i.display-6.text-primary{ background:var(--primary-tint); color:var(--primary) !important; }
+.card i.display-4.text-lavender, .card i.display-6.text-lavender{ background:var(--lavender-tint); color:var(--lavender) !important; }
 
 /* ---------------------------------------------------------------------- */
 /* Buttons                                                                  */
@@ -339,6 +344,8 @@ hr.my-5{
 .btn-danger{ background:var(--danger); }
 .btn-warning{ background:var(--warning); color:#fff; }
 .btn-info{ background:var(--info); color:#fff; }
+.btn-lavender{ background:var(--lavender); color:#fff; }
+.btn-lavender:hover{ background:var(--lavender-dark); color:#fff; transform:translateY(-1px); }
 
 .btn-outline-primary{
   border:1.5px solid var(--primary);
@@ -556,6 +563,7 @@ hr.my-5{
 .fx-stat-card.fx-stat-info::before{ background:var(--info); }
 .fx-stat-card.fx-stat-warning::before{ background:var(--warning); }
 .fx-stat-card.fx-stat-danger::before{ background:var(--danger); }
+.fx-stat-card.fx-stat-lavender::before{ background:var(--lavender); }
 
 .fx-stat-text{
   flex:1 1 auto;
@@ -683,4 +691,125 @@ hr.my-5{
     width:110px;
     height:110px;
   }
+}
+/* ---------------------------------------------------------------------- */
+/* Daily statistics — sticky table header inside scrollable history       */
+/* ---------------------------------------------------------------------- */
+
+.fx-scroll-table thead.table-light th{
+  position:sticky;
+  top:0;
+  background:#F4F8FD;
+  z-index:1;
+}
+/* ---------------------------------------------------------------------- */
+/* Quick action tiles (dashboard)                                          */
+/* ---------------------------------------------------------------------- */
+
+.fx-action-tile{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:.6rem;
+  padding:1.4rem 1rem;
+  height:100%;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  color:var(--text);
+  transition:transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.fx-action-tile:hover{
+  color:var(--text);
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-hover);
+  border-color:rgba(22,87,208,.18);
+}
+
+.fx-action-icon{
+  width:52px;
+  height:52px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.4rem;
+  flex-shrink:0;
+}
+
+.fx-action-icon.primary{ background:var(--primary-tint); color:var(--primary); }
+.fx-action-icon.success{ background:var(--success-tint); color:var(--success); }
+.fx-action-icon.warning{ background:var(--warning-tint); color:var(--warning); }
+.fx-action-icon.danger{ background:var(--danger-tint); color:var(--danger); }
+.fx-action-icon.info{ background:var(--info-tint); color:var(--info); }
+.fx-action-icon.lavender{ background:var(--lavender-tint); color:var(--lavender); }
+
+.fx-action-label{
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:600;
+  font-size:.92rem;
+  line-height:1.25;
+}
+
+.fx-action-sub{
+  font-size:.76rem;
+  color:var(--text-secondary);
+}
+
+.fx-action-sub.is-done{
+  color:var(--success);
+  font-weight:600;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Recent expenses list (dashboard)                                        */
+/* ---------------------------------------------------------------------- */
+
+.fx-recent-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding:.9rem 1.1rem;
+  border-radius:var(--radius-sm);
+  transition:background 180ms ease;
+}
+
+.fx-recent-item:hover{
+  background:var(--bg-soft);
+}
+
+.fx-recent-item + .fx-recent-item{
+  border-top:1px solid var(--border);
+}
+
+.fx-recent-meta{
+  min-width:0;
+}
+
+.fx-recent-merchant{
+  font-weight:600;
+  color:var(--text);
+}
+
+.fx-recent-sub{
+  font-size:.8rem;
+  color:var(--text-secondary);
+}
+
+.fx-recent-amount{
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:700;
+  color:var(--danger);
+  white-space:nowrap;
+}
+
+@media (max-width: 575.98px){
+  .fx-action-tile{ padding:1.1rem .75rem; }
+  .fx-action-icon{ width:46px; height:46px; font-size:1.2rem; }
+  .fx-action-label{ font-size:.85rem; }
 }
