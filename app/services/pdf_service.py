@@ -149,6 +149,13 @@ RATING_COLORS = {
     "needs improvement": RED,
 }
 
+# Category names to ignore when computing the "top spending category"
+# insight. Recurring, fixed obligations like rent dominate every period's
+# spending and drown out the more actionable signal (discretionary
+# categories the user actually has control over). Match is case-insensitive
+# and trims whitespace, so "Rent", "House Rent", " rent " etc. all match.
+TOP_CATEGORY_EXCLUDED_NAMES = {"rent", "house rent"}
+
 
 # ============================================================================
 # SMALL HELPERS
@@ -218,27 +225,140 @@ def rating_color(rating):
     return RATING_COLORS.get(str(rating).strip().lower(), TEXT_MUTED)
 
 
+def _wrap_lines(text, font_name, font_size, max_width):
+    """
+    Word-wraps `text` to fit within `max_width` at the given font.
+
+    The custom Flowables below (MetricCard, Badge, CreditBox) draw
+    directly on the canvas rather than through Platypus's Paragraph
+    flow, so they get none of Paragraph's automatic wrapping — a long
+    label or value would previously just overflow the box and visually
+    overlap whatever sits next to it. This is what those Flowables use
+    instead. Always returns at least one line.
+    """
+    text = str(text)
+    words = text.split()
+    if not words:
+        return [""]
+    lines = []
+    current = words[0]
+    for word in words[1:]:
+        trial = f"{current} {word}"
+        if pdfmetrics.stringWidth(trial, font_name, font_size) <= max_width:
+            current = trial
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+
+def _section_heading(text, styles):
+    """Section title + a short accent-colored rule beneath it, used at
+    the top of every content page for a bit more visual polish than a
+    bare heading."""
+    bar = Table([[""]], colWidths=[0.55 * inch], rowHeights=[3])
+    bar.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), PRIMARY),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    return [Paragraph(text, styles["SectionHeading"]), bar, Spacer(1, 12)]
+
+
+def _category_totals(expense_items):
+    """
+    Aggregates a list of expense rows (dicts or attribute-objects) into
+    {category_name: total_amount}, using `_nested()` so both
+    row['category']['name'] and row.category.name work.
+    """
+    totals = {}
+    for item in expense_items:
+        cat_name = str(_nested(item, "category.name", "Uncategorized"))
+        amount = _get(item, "amount", 0) or 0
+        try:
+            amount = float(amount)
+        except (TypeError, ValueError):
+            amount = 0.0
+        totals[cat_name] = totals.get(cat_name, 0.0) + amount
+    return totals
+
+
+def _top_expense_category(report, exclude=None):
+    """
+    Returns (category_name, total_amount) for the highest-spending category
+    in `report['expense_summary']`, skipping any category whose name
+    (case-insensitive, trimmed) appears in `exclude`.
+
+    Falls back through, in order:
+      1. Top category from expense_summary, excluded names removed.
+      2. report['spending_analysis']['highest_spending_category'] (no
+         amount available for this one, since it's just a stored string).
+      3. (None, None) if nothing usable is present.
+
+    This recomputes from the raw expense rows rather than trusting
+    `spending_analysis.highest_spending_category` blindly, since that
+    field is precomputed elsewhere and has no way to skip a category.
+    """
+    exclude_lower = {e.strip().lower() for e in (exclude or TOP_CATEGORY_EXCLUDED_NAMES)}
+
+    items = _get(report, "expense_summary", []) or []
+    totals = _category_totals(items)
+    filtered = {
+        name: total for name, total in totals.items()
+        if name.strip().lower() not in exclude_lower
+    }
+
+    if filtered:
+        top_name = max(filtered, key=filtered.get)
+        return top_name, filtered[top_name]
+
+    # No usable expense_summary rows — fall back to the precomputed field.
+    spending = _get(report, "spending_analysis", {}) or {}
+    fallback_name = _get(spending, "highest_spending_category")
+    if fallback_name and str(fallback_name).strip().lower() not in exclude_lower:
+        return str(fallback_name), None
+
+    return None, None
+
+
 # ============================================================================
 # CUSTOM FLOWABLES (cards / badges / rounded boxes — Platypus Tables can't
 # do rounded corners, so these draw directly on the canvas)
 # ============================================================================
 
 class MetricCard(Flowable):
-    """A small rounded, filled box with a bold value and a muted label."""
+    """
+    A small rounded, filled box with a bold value and a muted label.
+
+    Both the value and the label word-wrap to fit inside the card, and
+    the card grows taller (beyond `height`, which acts as a minimum)
+    if either needs more than one line. This is what stops a long
+    currency amount or a long label like "Highest Spending Category"
+    from spilling past the box edge and overlapping the next card.
+    """
 
     def __init__(self, label, value, width=1.55 * inch, height=0.85 * inch,
-                 bg=GRAY_BG, value_color=PRIMARY, border_color=None,
+                 bg=GRAY_BG, value_color=PRIMARY, border_color=BORDER,
                  value_font_size=15, label_font_size=8):
         Flowable.__init__(self)
-        self.label = label
-        self.value = value
         self.width = width
-        self.height = height
         self.bg = bg
         self.value_color = value_color
         self.border_color = border_color
         self.value_font_size = value_font_size
         self.label_font_size = label_font_size
+
+        pad = 14
+        self.value_lines = _wrap_lines(value, _FONT_BOLD, value_font_size, width - pad)
+        self.label_lines = _wrap_lines(label, _FONT_REGULAR, label_font_size, width - pad)
+
+        value_h = len(self.value_lines) * (value_font_size * 1.15)
+        label_h = len(self.label_lines) * (label_font_size * 1.35)
+        needed = value_h + label_h + 26  # top/bottom padding + gap between the two blocks
+        self.height = max(height, needed)
 
     def wrap(self, avail_w, avail_h):
         return self.width, self.height
@@ -250,30 +370,54 @@ class MetricCard(Flowable):
         if self.border_color:
             c.setStrokeColor(self.border_color)
             c.setLineWidth(0.75)
-            c.roundRect(0, 0, self.width, self.height, 6, stroke=1, fill=1)
+            c.roundRect(0, 0, self.width, self.height, 7, stroke=1, fill=1)
         else:
-            c.roundRect(0, 0, self.width, self.height, 6, stroke=0, fill=1)
+            c.roundRect(0, 0, self.width, self.height, 7, stroke=0, fill=1)
 
+        # Value block, top-aligned
         c.setFillColor(self.value_color)
         c.setFont(_FONT_BOLD, self.value_font_size)
-        c.drawCentredString(self.width / 2, self.height * 0.55, str(self.value))
+        value_line_h = self.value_font_size * 1.15
+        y = self.height - 13 - self.value_font_size * 0.8
+        for i, line in enumerate(self.value_lines):
+            c.drawCentredString(self.width / 2, y - i * value_line_h, line)
 
+        # Label block, sits directly below the value block
         c.setFillColor(TEXT_MUTED)
         c.setFont(_FONT_REGULAR, self.label_font_size)
-        c.drawCentredString(self.width / 2, self.height * 0.20, str(self.label))
+        label_line_h = self.label_font_size * 1.35
+        y2 = y - len(self.value_lines) * value_line_h - 6
+        for i, line in enumerate(self.label_lines):
+            c.drawCentredString(self.width / 2, y2 - i * label_line_h, line)
+
         c.restoreState()
 
 
 class Badge(Flowable):
-    """A small pill/rounded-rect label used for ratings and statuses."""
+    """
+    A small pill/rounded-rect label used for ratings and statuses.
 
-    def __init__(self, text, bg, width=1.8 * inch, height=0.34 * inch, text_color=WHITE):
+    Leave `width` as None (the default) to have the pill size itself to
+    fit the text plus padding — this is what most callers want, since a
+    rating like "Needs Improvement" is a lot wider than "Good" and a
+    fixed width either clips long text or wastes space on short text.
+    Pass an explicit `width` when several badges need to line up in a
+    row (e.g. the budget-status legend).
+    """
+
+    def __init__(self, text, bg, width=None, height=0.34 * inch, text_color=WHITE,
+                 font_size=10, min_width=1.1 * inch, h_pad=20):
         Flowable.__init__(self)
-        self.text = text
+        self.text = str(text)
         self.bg = bg
-        self.width = width
         self.height = height
         self.text_color = text_color
+        self.font_size = font_size
+        if width is not None:
+            self.width = width
+        else:
+            text_w = pdfmetrics.stringWidth(self.text, _FONT_BOLD, font_size)
+            self.width = max(min_width, text_w + h_pad)
 
     def wrap(self, avail_w, avail_h):
         return self.width, self.height
@@ -284,8 +428,60 @@ class Badge(Flowable):
         c.setFillColor(self.bg)
         c.roundRect(0, 0, self.width, self.height, self.height / 2, stroke=0, fill=1)
         c.setFillColor(self.text_color)
-        c.setFont(_FONT_BOLD, 10)
+        c.setFont(_FONT_BOLD, self.font_size)
         c.drawCentredString(self.width / 2, self.height * 0.32, self.text)
+        c.restoreState()
+
+
+class CreditBox(Flowable):
+    """
+    A rounded, filled credit/attribution box — e.g. "FYNIX / Developed
+    by ...". Same wrap-and-grow behavior as MetricCard so a longer
+    credit line just takes a second line instead of overflowing.
+    """
+
+    def __init__(self, title, subtitle, width=4.5 * inch, bg=PRIMARY,
+                 title_color=WHITE, subtitle_color=colors.HexColor("#BFDBFE"),
+                 title_font_size=12, subtitle_font_size=9.5):
+        Flowable.__init__(self)
+        self.width = width
+        self.bg = bg
+        self.title_color = title_color
+        self.subtitle_color = subtitle_color
+        self.title_font_size = title_font_size
+        self.subtitle_font_size = subtitle_font_size
+
+        pad = 20
+        self.title_lines = _wrap_lines(title, _FONT_BOLD, title_font_size, width - pad)
+        self.subtitle_lines = _wrap_lines(subtitle, _FONT_REGULAR, subtitle_font_size, width - pad)
+
+        title_h = len(self.title_lines) * (title_font_size * 1.25)
+        subtitle_h = len(self.subtitle_lines) * (subtitle_font_size * 1.35)
+        self.height = title_h + subtitle_h + 26
+
+    def wrap(self, avail_w, avail_h):
+        return self.width, self.height
+
+    def draw(self):
+        c = self.canv
+        c.saveState()
+        c.setFillColor(self.bg)
+        c.roundRect(0, 0, self.width, self.height, 9, stroke=0, fill=1)
+
+        c.setFillColor(self.title_color)
+        c.setFont(_FONT_BOLD, self.title_font_size)
+        title_line_h = self.title_font_size * 1.25
+        y = self.height - 13 - self.title_font_size * 0.8
+        for i, line in enumerate(self.title_lines):
+            c.drawCentredString(self.width / 2, y - i * title_line_h, line)
+
+        c.setFillColor(self.subtitle_color)
+        c.setFont(_FONT_REGULAR, self.subtitle_font_size)
+        subtitle_line_h = self.subtitle_font_size * 1.35
+        y2 = y - len(self.title_lines) * title_line_h - 5
+        for i, line in enumerate(self.subtitle_lines):
+            c.drawCentredString(self.width / 2, y2 - i * subtitle_line_h, line)
+
         c.restoreState()
 
 
@@ -379,57 +575,64 @@ def _draw_header_footer(canvas_obj, doc, generated_on):
 def _build_styles():
     styles = getSampleStyleSheet()
 
+    # NOTE ON `leading`: ReportLab's ParagraphStyle defaults `leading` to a
+    # flat 12pt if it isn't given explicitly — NOT a multiple of fontSize.
+    # For any style with fontSize above ~12 that silently produced too
+    # little vertical space per line, which let the next flowable start
+    # drawing before this one's glyphs (descenders especially) had
+    # finished — the actual cause of the overlapping text. Every style
+    # below sets `leading` explicitly to ~1.2–1.3x its fontSize.
     styles.add(ParagraphStyle(
-        name="FynixTitle", fontName=_FONT_BOLD, fontSize=26,
-        textColor=PRIMARY, alignment=TA_CENTER, spaceAfter=4,
+        name="FynixTitle", fontName=_FONT_BOLD, fontSize=26, leading=31,
+        textColor=PRIMARY, alignment=TA_CENTER, spaceAfter=6,
     ))
     styles.add(ParagraphStyle(
-        name="FynixSubtitle", fontName=_FONT_REGULAR, fontSize=13,
+        name="FynixSubtitle", fontName=_FONT_REGULAR, fontSize=13, leading=17,
         textColor=TEXT_MUTED, alignment=TA_CENTER, spaceAfter=18,
     ))
     styles.add(ParagraphStyle(
-        name="SectionHeading", fontName=_FONT_BOLD, fontSize=16,
-        textColor=PRIMARY, spaceBefore=0, spaceAfter=12,
+        name="SectionHeading", fontName=_FONT_BOLD, fontSize=17, leading=21,
+        textColor=PRIMARY, spaceBefore=0, spaceAfter=6,
     ))
     styles.add(ParagraphStyle(
-        name="SubHeading", fontName=_FONT_BOLD, fontSize=11,
+        name="SubHeading", fontName=_FONT_BOLD, fontSize=11, leading=14,
         textColor=TEXT_DARK, spaceBefore=10, spaceAfter=6,
     ))
     styles.add(ParagraphStyle(
-        name="BodyMuted", fontName=_FONT_REGULAR, fontSize=9.5,
-        textColor=TEXT_MUTED, alignment=TA_LEFT, leading=14,
+        name="BodyMuted", fontName=_FONT_REGULAR, fontSize=9.5, leading=14,
+        textColor=TEXT_MUTED, alignment=TA_LEFT,
     ))
     styles.add(ParagraphStyle(
-        name="BodyCenterMuted", fontName=_FONT_REGULAR, fontSize=10,
-        textColor=TEXT_MUTED, alignment=TA_CENTER, leading=15,
+        name="BodyCenterMuted", fontName=_FONT_REGULAR, fontSize=10, leading=15,
+        textColor=TEXT_MUTED, alignment=TA_CENTER,
     ))
     styles.add(ParagraphStyle(
-        name="LabelCenter", fontName=_FONT_BOLD, fontSize=10,
-        textColor=TEXT_DARK, alignment=TA_CENTER, spaceBefore=14, spaceAfter=2,
+        name="LabelCenter", fontName=_FONT_BOLD, fontSize=10, leading=13,
+        textColor=TEXT_DARK, alignment=TA_CENTER, spaceBefore=14, spaceAfter=3,
     ))
     styles.add(ParagraphStyle(
-        name="ValueCenter", fontName=_FONT_REGULAR, fontSize=11,
+        name="ValueCenter", fontName=_FONT_REGULAR, fontSize=11, leading=15,
         textColor=TEXT_DARK, alignment=TA_CENTER, spaceAfter=2,
     ))
     styles.add(ParagraphStyle(
-        name="HugeScore", fontName=_FONT_BOLD, fontSize=54,
-        textColor=PRIMARY, alignment=TA_CENTER, spaceAfter=0,
+        name="HugeScore", fontName=_FONT_BOLD, fontSize=54, leading=62,
+        textColor=PRIMARY, alignment=TA_CENTER, spaceBefore=4, spaceAfter=2,
     ))
     styles.add(ParagraphStyle(
-        name="HugeScoreSuffix", fontName=_FONT_REGULAR, fontSize=14,
-        textColor=TEXT_MUTED, alignment=TA_CENTER, spaceAfter=8,
+        name="HugeScoreSuffix", fontName=_FONT_REGULAR, fontSize=14, leading=18,
+        textColor=TEXT_MUTED, alignment=TA_CENTER, spaceAfter=10,
     ))
     styles.add(ParagraphStyle(
-        name="InsightBullet", fontName=_FONT_REGULAR, fontSize=10,
-        textColor=TEXT_DARK, leading=16, spaceAfter=6, leftIndent=10,
+        name="InsightBullet", fontName=_FONT_REGULAR, fontSize=10, leading=16,
+        textColor=TEXT_DARK, spaceAfter=8, leftIndent=10,
     ))
     styles.add(ParagraphStyle(
-        name="TableCell", fontName=_FONT_REGULAR, fontSize=8.5,
-        textColor=TEXT_DARK, leading=11,
+        name="TableCell", fontName=_FONT_REGULAR, fontSize=8.5, leading=11,
+        textColor=TEXT_DARK,
     ))
     styles.add(ParagraphStyle(
-        name="TableHeaderCell", fontName=_FONT_BOLD, fontSize=8.5,
-        textColor=WHITE, leading=11, alignment=TA_CENTER,
+        name="TableHeaderCell", fontName=_FONT_BOLD, fontSize=8.5, leading=11,
+        textColor=WHITE, alignment=TA_CENTER,
     ))
     return styles
 
@@ -518,10 +721,11 @@ def _page_cover(report, start_date, end_date, styles):
     flow.append(Paragraph("Prepared For", styles["LabelCenter"]))
     flow.append(Paragraph(str(user_name), styles["ValueCenter"]))
 
-    flow.append(Spacer(1, 0.35 * inch))
+    flow.append(Spacer(1, 0.4 * inch))
     flow.append(Paragraph("Financial Health Score", styles["LabelCenter"]))
     flow.append(Paragraph(str(score), styles["HugeScore"]))
     flow.append(Paragraph("/ 100", styles["HugeScoreSuffix"]))
+    flow.append(Spacer(1, 0.06 * inch))
     flow.append(_centered(Badge(str(rating), rating_color(rating))))
 
     return flow
@@ -544,7 +748,7 @@ def _centered(flowable):
 
 def _page_executive_summary(report, styles):
     summary = _get(report, "summary", {}) or {}
-    flow = [Paragraph("Executive Summary", styles["SectionHeading"])]
+    flow = _section_heading("Executive Summary", styles)
 
     if not summary:
         flow.append(_empty_notice(styles))
@@ -586,7 +790,7 @@ def _page_executive_summary(report, styles):
 
 def _page_budget_analysis(report, styles):
     items = _get(report, "budget_analysis", []) or []
-    flow = [Paragraph("Budget Analysis", styles["SectionHeading"])]
+    flow = _section_heading("Budget Analysis", styles)
 
     if not items:
         flow.append(_empty_notice(styles))
@@ -627,7 +831,7 @@ def _page_budget_analysis(report, styles):
 
 def _page_income_summary(report, styles):
     items = _get(report, "income_summary", []) or []
-    flow = [Paragraph("Income Summary", styles["SectionHeading"])]
+    flow = _section_heading("Income Summary", styles)
 
     if not items:
         flow.append(_empty_notice(styles))
@@ -672,7 +876,7 @@ def _page_income_summary(report, styles):
 
 def _page_expense_summary(report, styles):
     items = _get(report, "expense_summary", []) or []
-    flow = [Paragraph("Expense Summary", styles["SectionHeading"])]
+    flow = _section_heading("Expense Summary", styles)
 
     if not items:
         flow.append(_empty_notice(styles))
@@ -735,7 +939,7 @@ def _income_expense_footer_stats(styles, total_label, total, count_label, count,
 
 def _page_spending_analysis(report, styles):
     data = _get(report, "spending_analysis", {}) or {}
-    flow = [Paragraph("Spending Analysis", styles["SectionHeading"])]
+    flow = _section_heading("Spending Analysis", styles)
 
     if not data:
         flow.append(_empty_notice(styles))
@@ -761,9 +965,11 @@ def _page_spending_analysis(report, styles):
     row2 = Table([cards[3:6]], colWidths=[2.2 * inch] * 3, hAlign="CENTER")
     for t in (row1, row2):
         t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                                ("VALIGN", (0, 0), (-1, -1), "TOP"),
                                 ("TOPPADDING", (0, 0), (-1, -1), 6),
                                 ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
     flow.append(row1)
+    flow.append(Spacer(1, 0.15 * inch))
     flow.append(row2)
     return flow
 
@@ -772,7 +978,7 @@ def _page_financial_health(report, styles):
     health = _get(report, "health_score", {}) or {}
     score = _get(health, "score")
     rating = _get(health, "rating")
-    flow = [Paragraph("Financial Health", styles["SectionHeading"])]
+    flow = _section_heading("Financial Health", styles)
 
     if score is None and rating is None:
         flow.append(_empty_notice(styles))
@@ -799,7 +1005,7 @@ def _page_financial_health(report, styles):
 
 
 def _page_monthly_insights(report, styles):
-    flow = [Paragraph("Monthly Insights", styles["SectionHeading"])]
+    flow = _section_heading("Monthly Insights", styles)
 
     summary = _get(report, "summary", {}) or {}
     spending = _get(report, "spending_analysis", {}) or {}
@@ -807,9 +1013,20 @@ def _page_monthly_insights(report, styles):
 
     insights = []
 
-    cat = _get(spending, "highest_spending_category")
-    if cat:
-        insights.append(f"Your highest spending category this period was {cat}.")
+    # Top spending category, recomputed from expense_summary so we can
+    # exclude fixed obligations (rent, etc.) that would otherwise always
+    # rank #1 and tell the user nothing useful. See TOP_CATEGORY_EXCLUDED_NAMES.
+    top_cat, top_cat_amount = _top_expense_category(report)
+    if top_cat:
+        if top_cat_amount is not None:
+            insights.append(
+                f"Excluding rent, your highest spending category this period was "
+                f"{top_cat} ({fmt_currency(top_cat_amount)})."
+            )
+        else:
+            insights.append(
+                f"Excluding rent, your highest spending category this period was {top_cat}."
+            )
 
     day = _get(spending, "highest_spending_day")
     if day:
@@ -872,6 +1089,13 @@ def _page_ai_placeholder(styles):
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
     ]))
     flow.append(_centered(body))
+
+    flow.append(Spacer(1, 0.45 * inch))
+    flow.append(_centered(CreditBox(
+        "FYNIX",
+        "Developed by Pratyush Nishank",
+        width=4.5 * inch,
+    )))
     return flow
 
 
